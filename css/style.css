@@ -30,3 +30,20 @@
 .tp-resultat span{display:block;font-size:.75rem;color:#0284c7;font-weight:500}
 .tp-resultat strong{display:block;font-size:1.35rem;line-height:1.9rem;color:#0f172a;font-variant-numeric:tabular-nums}
 select.tp-champ{-webkit-appearance:none;appearance:none;padding-right:2.25rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;background-size:1rem}
+
+/* Grille commune (2026-11-29) : titres et contenu calés sur le bord du logo et la fin du menu */
+@media (min-width:1024px){
+  main section.px-4{padding-left:2rem;padding-right:2rem}
+  main section > div.mx-auto:is(.max-w-3xl,.max-w-4xl,.max-w-5xl,.max-w-7xl){max-width:76rem}
+  main section > div.mx-auto:is(.max-w-3xl,.max-w-4xl,.max-w-5xl,.max-w-7xl)[class*="px-"]{max-width:80rem;padding-left:2rem;padding-right:2rem}
+  main section > div.mx-auto div.mx-auto:is(.max-w-3xl,.max-w-4xl,.max-w-5xl){max-width:none}
+  .col-gauche{display:flex;flex-direction:column;gap:1.25rem;grid-column:span 7/span 7}
+}
+@media (max-width:1023px){.col-gauche{display:contents}}
+/* Tableau plus large que l'écran : indice posé par js/indice-tableaux.js */
+[data-indice-defilement]::before{content:"→ faites glisser";position:sticky;left:0;display:block;padding:.25rem .75rem;font-size:.75rem;color:#475569}
+/* Titre près de l'en-tête : fil d'Ariane fin, section suivante sans marge haute */
+main > nav[class]{padding-top:.5rem;padding-bottom:.5rem}
+main > nav + section[class]{padding-top:0}
+/* Listes : flèche dessinée, marge droite pour que le texte ne passe pas dessous */
+select:not(.appearance-none):not(.tp-champ):not([multiple]){-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center;background-size:1rem;padding-right:2rem}
