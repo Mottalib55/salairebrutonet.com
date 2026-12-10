@@ -158,6 +158,8 @@ def page_km():
 
 PASS_2026 = [("Année", 48060), ("Trimestre", 12015), ("Mois", 4005), ("Quinzaine", 2003),
              ("Semaine", 924), ("Jour", 220), ("Heure (durée inférieure à 5 heures)", 30)]
+PASS_2027 = [("Année", 48900), ("Trimestre", 12225), ("Mois", 4075), ("Semaine", 940), ("Jour", 224),
+             ("Heure (durée inférieure à 5 heures)", 30)]  # arrêté du 18 novembre 2026 (service-public A15386)
 PASS_HISTO = [(2024, 46368, 3864), (2025, 47100, 3925), (2026, 48060, 4005)]
 
 
@@ -176,9 +178,10 @@ def page_pss():
 <h2>Le plafond de la Sécurité sociale 2026 selon la périodicité de paie</h2>
 {table(["Périodicité", "Plafond 2026"], [[lib, e(v)] for lib, v in PASS_2026])}
 {note("Arrêté du 22 décembre 2025, publié au Journal officiel le 23 décembre 2025 : valeur mensuelle 4 005 €, valeur journalière 220 €, pour les périodes d'emploi courant à compter du 1er janvier 2026. Les autres valeurs sont celles publiées par l'Urssaf. Mayotte a un plafond propre, plus bas.")}
-<h2>Une hausse de 2 % en 2026, de 1,74 % annoncée pour 2027</h2>
-{table(["Année", "Plafond annuel", "Plafond mensuel"], [[str(a), e(an), e(m)] for a, an, m in PASS_HISTO] + [["2027 (annoncé)", e(48900), e(4075)]])}
-{note("Le plafond 2027 a été annoncé le 19 octobre 2026 par le Bulletin officiel de la Sécurité sociale ; l'arrêté qui le confirme doit paraître avant la fin de l'année 2026.")}
+<h2>Une hausse de 2 % en 2026, de 1,74 % en 2027</h2>
+{table(["Année", "Plafond annuel", "Plafond mensuel"], [[str(a), e(an), e(m)] for a, an, m in PASS_HISTO] + [["2027", e(48900), e(4075)]])}
+{note("Le plafond 2027 est fixé par l'arrêté du 18 novembre 2026, publié au Journal officiel du 28 novembre 2026, pour les périodes d'emploi à compter du 1er janvier 2027.")}
+{table(["Périodicité", "Plafond 2027"], [[lib, e(v)] for lib, v in PASS_2027])}
 <p>Un salaire de décembre 2025 versé en janvier 2026 reste calculé avec le plafond de 2025, {e(3925)} par mois : c'est la période d'emploi qui compte, pas la date de paiement.</p>
 <h2>Tranche 1, tranche 2 : comment le plafond découpe un salaire</h2>
 <p>Plusieurs cotisations ne portent que sur la partie du salaire inférieure au plafond, la tranche 1 : vieillesse plafonnée, retraite complémentaire Agirc-Arrco au taux de la première tranche, Fnal des petites entreprises. La tranche 2 va du plafond à huit fois le plafond, soit de {e(PSS_MENSUEL)} à {e(8 * PSS_MENSUEL)} par mois, avec des taux Agirc-Arrco plus élevés. Pour {e(5000)} brut, la tranche 1 vaut {e(t1)} et la tranche 2 {e(t2)}.</p>
@@ -230,7 +233,7 @@ def page_pss():
             ("À quoi sert le plafond de la Sécurité sociale pour la retraite ?",
              "Le régime général ne retient chaque année que la part du salaire inférieure au plafond pour calculer le salaire annuel moyen des 25 meilleures années. La retraite de base est donc limitée : à taux plein, elle ne dépasse pas la moitié du plafond. Au-delà, ce sont les points Agirc-Arrco de la tranche 2, cotisés jusqu'à huit plafonds, qui complètent la pension."),
             ("Quel sera le plafond de la Sécurité sociale en 2027 ?",
-             "Le Bulletin officiel de la Sécurité sociale a annoncé le 19 octobre 2026 un plafond de 48 900 € par an pour 2027, soit 4 075 € par mois et 224 € par jour, en hausse de 1,74 %. Ces montants doivent encore être confirmés par un arrêté publié avant la fin de 2026. Ils s'appliqueront aux salaires des périodes d'emploi à partir de janvier 2027."),
+             "L'arrêté du 18 novembre 2026, publié au Journal officiel du 28 novembre 2026, fixe le plafond 2027 à 48 900 € par an, soit 12 225 € par trimestre, 4 075 € par mois, 940 € par semaine, 224 € par jour et 30 € par heure, en hausse de 1,74 %. Ces montants s'appliquent aux salaires des périodes d'emploi à partir du 1er janvier 2027."),
         ],
         "related": ["salaire-brut-net-cadre", "cout-employeur", "simulateur-fiche-de-paie", "reduction-fillon-2026", "salaire-brut-net-stage", "calcul-retraite"],
     }
@@ -356,7 +359,7 @@ def coef_rgdu(brut, grande=False):
 
 
 def page_rgdu():
-    bruts = (SMIC_MENSUEL_JANVIER, SMIC_MENSUEL_BRUT, 2000, 2500, 3000, 3500, 4000, 5000, 5400)
+    bruts = (SMIC_MENSUEL_JANVIER, SMIC_MENSUEL_JUIN, 2000, 2500, 3000, 3500, 4000, 5000, 5400)
     lignes = []
     for b in bruts:
         c1, c2 = coef_rgdu(b), coef_rgdu(b, True)
@@ -364,7 +367,7 @@ def page_rgdu():
                        f"{c2:.4f}".replace(".", ","), e(b * c2)])
     c2000 = coef_rgdu(2000)
     c2000g = coef_rgdu(2000, True)
-    cs = coef_rgdu(SMIC_MENSUEL_BRUT)
+    cs = coef_rgdu(SMIC_MENSUEL_JUIN)
     corps = f"""
 <h2>La formule 2026</h2>
 <p>La réduction est égale à la rémunération annuelle brute multipliée par un coefficient. En métropole et dans les départements d'outre-mer hors Mayotte, ce coefficient vaut :</p>
@@ -376,7 +379,7 @@ def page_rgdu():
     ["Coefficient maximal", "0,3981", "0,4021"],
 ])}
 {note("Paramètres publiés par l'Urssaf (page mise à jour le 13 juillet 2026). L'écart entre les deux colonnes vient du Fnal : 0,10 % sous 50 salariés, 0,50 % au-delà.")}
-<p>Le Smic retenu est celui du <strong>1er janvier 2026, {e2(SMIC_REF_RGDU)} par mois</strong> pour 35 heures, même après la revalorisation du 1er juin. L'Urssaf admet l'écriture équivalente 2,9293 × Smic du 1er juin. Conséquence : la réduction s'éteint à {e2(3 * SMIC_REF_RGDU)} brut par mois, soit {e(3 * SMIC_REF_RGDU * 12)} par an, et un salarié payé au Smic de juin, {e2(SMIC_MENSUEL_BRUT)}, n'atteint plus tout à fait le coefficient maximal : {f"{cs:.4f}".replace(".", ",")} au lieu de 0,3981.</p>
+<p>Le Smic retenu est celui du <strong>1er janvier 2026, {e2(SMIC_REF_RGDU)} par mois</strong> pour 35 heures, même après la revalorisation du 1er juin. L'Urssaf admet l'écriture équivalente 2,9293 × Smic du 1er juin. Conséquence : la réduction s'éteint à {e2(3 * SMIC_REF_RGDU)} brut par mois, soit {e(3 * SMIC_REF_RGDU * 12)} par an, et un salarié payé au Smic de juin, {e2(SMIC_MENSUEL_JUIN)}, n'atteint plus tout à fait le coefficient maximal : {f"{cs:.4f}".replace(".", ",")} au lieu de 0,3981.</p>
 <h2>Coefficient et réduction selon le salaire</h2>
 {table(["Brut mensuel", "Coef. < 50", "Réduction < 50", "Coef. 50 et +", "Réduction 50 et +"], lignes)}
 {note("Calcul mensuel pour un temps plein sans heures supplémentaires. En paie, le calcul est annuel et régularisé chaque mois ; le Smic de la formule est proratisé pour un temps partiel ou une absence, et majoré des heures supplémentaires.")}
@@ -417,7 +420,7 @@ def page_rgdu():
             ("Quel Smic retenir pour calculer la RGDU en 2026 ?",
              f"Celui du 1er janvier 2026, soit {e2(SMIC_REF_RGDU)} par mois pour 35 heures, même pour les paies versées après la revalorisation du 1er juin. L'Urssaf présente une formule équivalente avec 2,9293 fois le Smic de juin. Le seuil de sortie reste ainsi fixé à {e2(3 * SMIC_REF_RGDU)} brut mensuels pour un temps plein toute l'année."),
             ("Pourquoi un salarié au Smic n'a-t-il plus le coefficient maximal ?",
-             f"Parce que le Smic a augmenté au 1er juin 2026 alors que la formule garde la valeur de janvier. À {e2(SMIC_MENSUEL_BRUT)} brut, le rapport entre trois Smic de janvier et le salaire tombe sous 3, et le coefficient descend à {f'{cs:.4f}'.replace('.', ',')} au lieu de 0,3981 dans une entreprise de moins de 50 salariés. La perte reste faible, une dizaine d'euros par mois."),
+             f"Parce que le Smic a augmenté au 1er juin 2026 alors que la formule garde la valeur de janvier. À {e2(SMIC_MENSUEL_JUIN)} brut, le rapport entre trois Smic de janvier et le salaire tombe sous 3, et le coefficient descend à {f'{cs:.4f}'.replace('.', ',')} au lieu de 0,3981 dans une entreprise de moins de 50 salariés. La perte reste faible, une dizaine d'euros par mois."),
             ("Que se passe-t-il juste au-dessus de 3 Smic ?",
              f"La réduction disparaît d'un coup. Grâce au Tmin de 0,02, un salaire juste inférieur à {e2(3 * SMIC_REF_RGDU)} garde environ 2 % de réduction, soit une centaine d'euros par mois ; un euro de plus et elle tombe à zéro. Ce palier est l'un des effets de seuil les plus discutés de la réforme, notamment pour les augmentations accordées autour de 5 500 € brut."),
             ("La RGDU s'applique-t-elle aux heures supplémentaires ?",
@@ -663,12 +666,9 @@ def page_cesu():
 
 
 # ── Salaire brut net 2027 (ajout du 2026-11-21, campagne 2027) ─────────────────
-# Officiel au 21/11/2026 : PASS 2027 annoncé par le BOSS (service-public A15386, 19/10/2026, arrêté à paraître) ;
-# Smic +1,6 % au 1er décembre 2026 annoncé (code.travail.gouv.fr, 17/11/2026), décret non publié ;
+# Officiel au 10/12/2026 : PASS 2027 fixé par l'arrêté du 18/11/2026, JO du 28/11 (service-public A15386) ;
+# Smic 12,51 € au 1er décembre 2026, décret n° 2026-1082 du 25/11/2026, JO du 26/11 (service-public F2300) ;
 # PLFSS 2027 transmis au Sénat le 2/11/2026 (senat.fr pjl26-138) sans changement des taux salariaux.
-# ESTIMATION à remplacer dès le décret Smic (attendu fin novembre ou décembre 2026) : 12,31 € × 1,016.
-SMIC_HORAIRE_DEC_2026_EST = arrondi(SMIC_HORAIRE * 1.016, 2)
-SMIC_MENSUEL_DEC_2026_EST = arrondi(SMIC_HORAIRE_DEC_2026_EST * HEURES_MENSUELLES, 2)
 SRC_SMIC_DEC_2026 = ("Code du travail numérique, Smic : une augmentation au 1er décembre 2026 (17 novembre 2026)", "https://code.travail.gouv.fr/actualite/smic-une-augmentation-au-1er-decembre-2026-quelles-consequences-sur-les-salaires")
 SRC_PLFSS_2027 = ("Sénat, projet de loi de financement de la Sécurité sociale pour 2027 (texte n° 138)", "https://www.senat.fr/leg/pjl26-138.html")
 
@@ -680,23 +680,22 @@ def page_2027():
     lignes = [[e(b), e2(n26(b)), e2(n27(b)), e2(n27(b) - n26(b))] for b in (1900, 2500, 3500, 4000, 4050, 4500, 6000, 10000)]
     ecart_max = n26(6000) - n27(6000)  # constant au-dessus de 4 075 €
     gain_4050 = n27(4050) - n26(4050)
-    smic_net_est = n26(SMIC_MENSUEL_DEC_2026_EST)
     corps = f"""
 <h2>Ce qui change entre 2026 et 2027</h2>
-{table(["Paramètre", "2026", "2027", "Statut au 21 novembre 2026"], [
-    ["Plafond mensuel de la Sécurité sociale", e(PSS_MENSUEL), e(PSS_MENSUEL_2027), "Annoncé (BOSS), arrêté à paraître"],
-    ["Plafond annuel", e(PSS_ANNUEL), e(PSS_ANNUEL_2027), "Annoncé, hausse de 1,74 %"],
-    ["Smic horaire brut", e2(SMIC_HORAIRE) + " (depuis juin)", "Estimation : " + e2(SMIC_HORAIRE_DEC_2026_EST), "Hausse de 1,6 % annoncée au 1er décembre 2026, décret non publié"],
+{table(["Paramètre", "2026", "2027", "Statut au 10 décembre 2026"], [
+    ["Plafond mensuel de la Sécurité sociale", e(PSS_MENSUEL), e(PSS_MENSUEL_2027), "Fixé par l'arrêté du 18 novembre 2026 (JO du 28 novembre)"],
+    ["Plafond annuel", e(PSS_ANNUEL), e(PSS_ANNUEL_2027), "Fixé par le même arrêté, hausse de 1,74 %"],
+    ["Smic horaire brut", e2(SMIC_HORAIRE_JUIN) + " (juin à novembre 2026)", e2(SMIC_HORAIRE) + " depuis le 1er décembre 2026", "Décret n° 2026-1082 du 25 novembre 2026"],
     ["Taux des cotisations salariales", "20,8 % environ sous le plafond", "Inchangés à ce jour", "Budget de la Sécurité sociale 2027 en discussion"],
     ["Cumul emploi-retraite", "Intégral ou plafonné", "Nouvelles règles", "Retraites prenant effet à partir du 1er janvier 2027"],
 ])}
-{note("Le Smic de 2027 est une estimation : 12,31 € multipliés par 1,016, la hausse annoncée. Elle sera remplacée par le montant du décret dès sa parution au Journal officiel.")}
+{note("Le Smic de " + e2(SMIC_HORAIRE) + " est celui du décret publié au Journal officiel du 26 novembre 2026. Une nouvelle revalorisation au 1er janvier 2027 n'est pas annoncée à ce jour.")}
 <h2>Le salaire net 2027 à brut égal</h2>
 <p>Avec des taux salariaux identiques, seul le plafond de la Sécurité sociale déplace le calcul. Il fixe la frontière entre la tranche 1, cotisée à 10,91 % pour la retraite (vieillesse plafonnée et Agirc-Arrco), et la tranche 2, cotisée à 9,72 %. Jusqu'à {e(PSS_MENSUEL)} brut, rien ne bouge. Entre {e(PSS_MENSUEL)} et {e(PSS_MENSUEL_2027)}, le net augmente même un peu ({e2(gain_4050)} à {e(4050)} brut) : la contribution d'équilibre technique de 0,14 %, due sur tout le salaire dès qu'il dépasse le plafond, ne s'applique plus. Au-delà de {e(PSS_MENSUEL_2027)}, les 70 € qui passent de la tranche 2 à la tranche 1 coûtent {e2(ecart_max)} de net par mois.</p>
 {table(["Brut mensuel", "Net 2026", "Net 2027", "Écart"], lignes)}
-{note("Net avant impôt d'un non-cadre, régime général, hors mutuelle et prévoyance. Le net 2027 applique le plafond annoncé de " + e(PSS_MENSUEL_2027) + " et les taux de 2026, faute de texte qui les modifie.")}
+{note("Net avant impôt d'un non-cadre, régime général, hors mutuelle et prévoyance. Le net 2027 applique le plafond de " + e(PSS_MENSUEL_2027) + " fixé par arrêté et les taux de 2026, faute de texte qui les modifie.")}
 <h2>Le Smic au 1er décembre 2026, puis en 2027</h2>
-<p>Après la conférence sociale du 9 novembre 2026, le gouvernement a annoncé une hausse du Smic de 1,6 % au 1er décembre 2026, dont un coup de pouce de 0,6 %. Le décret qui fixe le nouveau taux n'était pas paru au 21 novembre 2026. En appliquant 1,6 % au taux de juin, on obtient environ {e2(SMIC_HORAIRE_DEC_2026_EST)} de l'heure, soit {e2(SMIC_MENSUEL_DEC_2026_EST)} brut et près de {e2(smic_net_est)} net par mois à 35 heures. Ce montant reste une estimation. La revalorisation légale du 1er janvier 2027 dépendra de l'inflation mesurée d'ici là ; le gouvernement n'a pas dit si la hausse de décembre en tiendra lieu.</p>
+<p>Après la conférence sociale du 9 novembre 2026, le gouvernement a relevé le Smic de 1,6 % au 1er décembre 2026, dont un coup de pouce de 0,6 %. Le décret n° 2026-1082 du 25 novembre 2026, publié au Journal officiel du 26 novembre, le fixe à <strong>{e2(SMIC_HORAIRE)} brut de l'heure</strong>, soit {e2(SMIC_MENSUEL_BRUT)} brut et environ {e2(SMIC_NET_MENSUEL_SP)} net par mois à 35 heures selon service-public.gouv.fr. La revalorisation légale du 1er janvier 2027 dépendra de l'inflation mesurée d'ici là ; aucun texte ne dit à ce jour si la hausse de décembre en tiendra lieu.</p>
 <h2>Ce que le budget de la Sécurité sociale 2027 peut encore changer</h2>
 <p>Le projet de loi de financement pour 2027, transmis au Sénat le 2 novembre 2026, ne modifie pas les taux de cotisations retenus sur la fiche de paie des salariés du privé. Il touche surtout l'employeur : calcul de la réduction générale, prime de partage de la valeur, régime social des indemnités de rupture. Le texte définitif sera voté en décembre ; cette page sera mise à jour à sa publication. Pour une retraite qui commence en 2027, les nouvelles règles du <a href="/cumul-emploi-retraite/">cumul emploi-retraite</a> s'appliquent déjà : elles viennent de la loi de financement pour 2026.</p>
 <p>Pour le détail du plafond et de ses usages, voyez la page <a href="/plafond-securite-sociale-2026/">plafond de la Sécurité sociale</a> ; pour votre bulletin complet, le <a href="/simulateur-fiche-de-paie/">simulateur de fiche de paie</a>.</p>
@@ -720,15 +719,15 @@ def page_2027():
                           champ("w-temps", "Temps de travail (% d'un temps plein)", "100")],
                          [("r-net27", "Net mensuel 2027"), ("r-net26", "Net mensuel 2026"), ("r-ecart", "Écart"), ("r-annuel", "Net annuel 2027")]),
         "js": js,
-        "citable": f"En 2027, le salaire brut net d'un non-cadre se calcule avec les taux de 2026, qu'aucun texte ne modifie à ce jour, et un plafond de la Sécurité sociale relevé à {e(PSS_MENSUEL_2027)} par mois ({e(PSS_ANNUEL_2027)} par an), annoncé le 19 octobre 2026 par le Bulletin officiel de la Sécurité sociale. Un salaire de {e(2500)} brut donne donc le même net qu'en 2026, {e2(n27(2500))}. Au-dessus de {e(PSS_MENSUEL_2027)}, le net baisse de {e2(ecart_max)} par mois, car 70 € de salaire passent dans la tranche 1, plus cotisée. Le Smic doit augmenter de 1,6 % au 1er décembre 2026 : environ {e2(SMIC_HORAIRE_DEC_2026_EST)} brut de l'heure, estimation en attendant le décret.",
+        "citable": f"En 2027, le salaire brut net d'un non-cadre se calcule avec les taux de 2026, qu'aucun texte ne modifie à ce jour, et un plafond de la Sécurité sociale relevé à {e(PSS_MENSUEL_2027)} par mois ({e(PSS_ANNUEL_2027)} par an), fixé par l'arrêté du 18 novembre 2026. Un salaire de {e(2500)} brut donne donc le même net qu'en 2026, {e2(n27(2500))}. Au-dessus de {e(PSS_MENSUEL_2027)}, le net baisse de {e2(ecart_max)} par mois, car 70 € de salaire passent dans la tranche 1, plus cotisée. Le Smic est de {e2(SMIC_HORAIRE)} brut de l'heure depuis le 1er décembre 2026, soit {e2(SMIC_MENSUEL_BRUT)} brut par mois.",
         "corps": corps,
         "sources": [SRC_PSS_2027, SRC_SMIC_DEC_2026, SRC_PLFSS_2027, SRC_TAUX, SRC_SMIC],
-        "releve": "21 novembre 2026",
+        "releve": "10 décembre 2026",
         "faq": [
             ("Mon salaire net va-t-il changer en janvier 2027 ?",
              f"À brut égal, non, si vous gagnez moins de {e(PSS_MENSUEL)} par mois : les taux salariaux de 2026 restent en vigueur tant que le budget de la Sécurité sociale 2027 ne les modifie pas, et le projet transmis au Sénat n'y touche pas. Entre {e(PSS_MENSUEL)} et {e(PSS_MENSUEL_2027)}, le net gagne quelques euros ; au-delà, le relèvement du plafond le réduit de {e2(ecart_max)} par mois."),
             ("Quel sera le Smic en 2027 ?",
-             f"Le gouvernement a annoncé une hausse de 1,6 % au 1er décembre 2026, dont 0,6 % de coup de pouce. Appliquée au taux de juin 2026, elle donne environ {e2(SMIC_HORAIRE_DEC_2026_EST)} brut de l'heure et {e2(SMIC_MENSUEL_DEC_2026_EST)} brut par mois. C'est une estimation : seul le décret publié au Journal officiel fixera le montant. Une revalorisation au 1er janvier 2027 reste possible selon l'inflation."),
+             f"Depuis le 1er décembre 2026, le Smic est de {e2(SMIC_HORAIRE)} brut de l'heure, soit {e2(SMIC_MENSUEL_BRUT)} brut et environ {e2(SMIC_NET_MENSUEL_SP)} net par mois, selon le décret n° 2026-1082 du 25 novembre 2026 : une hausse de 1,6 %, dont 0,6 % de coup de pouce. C'est ce montant qui s'applique en janvier 2027, sauf nouvelle revalorisation au 1er janvier, possible selon l'inflation."),
             ("Pourquoi un plafond plus élevé baisse-t-il le net ?",
              "Sous le plafond, le salarié paie 6,90 % de vieillesse plafonnée, 3,15 % d'Agirc-Arrco et 0,86 % de CEG, soit 10,91 %. Au-dessus, il paie 8,64 % d'Agirc-Arrco et 1,08 % de CEG, soit 9,72 %. Quand le plafond monte de 70 €, ces 70 € passent au taux le plus élevé : le net recule d'environ 84 centimes, et la retraite de base gagne un peu de salaire pris en compte."),
             ("Les taux de cotisations 2027 sont-ils définitifs ?",

@@ -480,7 +480,6 @@ def generate_net_brut_pages(template):
 
 def generate_sitemap():
     """Generate sitemap.xml with X00 URLs only (no X50 redirects)."""
-    today = date.today().isoformat()
     montants = get_main_montants()
 
     urls = [
@@ -548,7 +547,6 @@ def generate_sitemap():
     for url in urls:
         xml_parts.append(f"""    <url>
         <loc>{url['loc']}</loc>
-        <lastmod>{today}</lastmod>
         <changefreq>{url['changefreq']}</changefreq>
         <priority>{url['priority']}</priority>
     </url>""")

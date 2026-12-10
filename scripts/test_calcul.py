@@ -11,7 +11,7 @@ Sources des cas chiffrés (relevées le 2026-10-31) :
     CSG 9,2 % (dont 2,4 % non déductible) et CRDS 0,5 % sur 98,25 % du brut,
     pas de cotisation chômage salariale depuis le 1er octobre 2018 ;
     taux Agirc-Arrco confirmés par reglementation.agirc-arrco.fr (cotisations 2026) ;
-  - SMIC : service-public.gouv.fr F2300 — 1 867,02 € brut, 1 477,93 € net « à titre indicatif » ;
+  - SMIC : service-public.gouv.fr F2300 (vérifié le 1er décembre 2026) — 1 897,35 € brut, 1 501,94 € net « à titre indicatif » ;
   - position INSEE : Insee Première n° 2132 (22/10/2026), figure 4, salaires mensuels nets
     EQTP du secteur privé en 2025, colonne Ensemble.
 """
@@ -39,7 +39,7 @@ def verifier(condition, message):
 # 1. Moteur Python (miroir de js/brut-net.js)
 CAS = [
     # (brut mensuel, statut, net avant impôt attendu)
-    (1867.02, "non-cadre", 1477.93),   # SMIC, net indicatif de service-public F2300
+    (1897.35, "non-cadre", 1501.94),   # SMIC du 1er décembre 2026, net indicatif de service-public F2300
     (2500, "non-cadre", 1978.99),      # 2 500 × (1 − 11,31 % − 9,70 % × 98,25 %)
     (2500, "cadre", 1978.39),          # + APEC 0,024 %
     (3000, "non-cadre", 2374.79),
@@ -76,7 +76,7 @@ if node:
 else:
     print("node absent : moteur JavaScript non testé")
 
-# 2 bis. Plafond 2027 (4 075 € annoncés, service-public A15386 du 19/10/2026) : mêmes taux, seul le plafond change.
+# 2 bis. Plafond 2027 (4 075 €, arrêté du 18/11/2026, service-public A15386) : mêmes taux, seul le plafond change.
 # 5 000 € : 70 € passent de la tranche 2 (9,72 % + CET) à la tranche 1 (10,91 % + CET), soit 0,83 € de net en moins.
 CAS_2027 = [(3000, "non-cadre", 2374.79), (5000, "non-cadre", 3962.00)]
 for brut, statut, attendu in CAS_2027:

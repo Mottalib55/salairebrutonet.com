@@ -21,7 +21,9 @@ RELEVE = "27 octobre 2026"
 # limite de 1,4 Smic mensuel, soit 2 613,83 € et 42,97 € brut par jour au plus pour un arrêt
 # débuté depuis le 1er juillet 2026 ; carence de 3 jours ; CSG 6,2 % et CRDS 0,5 %.
 IJ_PLAFOND_SMIC = 1.4
-IJ_MALADIE_PLAFOND = round(IJ_PLAFOND_SMIC * SMIC_MENSUEL_BRUT, 2)  # 2 613,83 €
+# Smic du dernier jour du mois qui précède l'arrêt : celui de juin pour un arrêt commencé en décembre 2026
+# (F3053 vérifiée le 1er décembre 2026 : plafond 2 656,29 € avec le Smic de décembre, IJ max 42,97 €).
+IJ_MALADIE_PLAFOND = round(IJ_PLAFOND_SMIC * SMIC_MENSUEL_JUIN, 2)  # 2 613,83 €
 IJ_MALADIE_MAX = round(IJ_MALADIE_PLAFOND * 3 / 91.25 * 0.5, 2)      # 42,97 €
 TAUX_CSG_CRDS_IJ = 0.067
 # Maintien employeur : Code du travail L1226-1 (un an d'ancienneté), D1226-1 (90 % puis 2/3,
@@ -99,7 +101,7 @@ def page_arret():
 {table(["Salaire brut mensuel", "IJ brute par jour", "IJ nette par jour", "IJ nettes sur 30 jours d'arrêt", "Complément employeur (1 à 5 ans d'ancienneté)"], lignes_ij)}
 {note("Arrêt maladie ordinaire de 30 jours débuté depuis le 1er juillet 2026, trois derniers salaires identiques. IJ dues à partir du 4e jour (27 jours), complément employeur à partir du 8e jour (23 jours) au taux de 90 %. L'IJ nette retire 6,2 % de CSG et 0,5 % de CRDS.")}
 <h2>Le calcul de la Sécurité sociale</h2>
-<p>L'Assurance maladie additionne les trois derniers salaires bruts avant l'arrêt et divise le total par 91,25 : c'est le salaire journalier de base. L'indemnité journalière en vaut la moitié. Depuis le 1er avril 2025, le salaire retenu est plafonné à <strong>1,4 Smic mensuel</strong> au lieu de 1,8 : avec le Smic de {e2(SMIC_MENSUEL_BRUT)} en vigueur depuis le 1er juin 2026, le plafond atteint {e2(IJ_MALADIE_PLAFOND)} par mois et l'indemnité ne dépasse pas <strong>{e2(IJ_MALADIE_MAX)} brut par jour</strong>. Un salarié payé {e(4000)} brut touche donc la même IJ qu'un salarié payé {e(2700)}.</p>
+<p>L'Assurance maladie additionne les trois derniers salaires bruts avant l'arrêt et divise le total par 91,25 : c'est le salaire journalier de base. L'indemnité journalière en vaut la moitié. Depuis le 1er avril 2025, le salaire retenu est plafonné à <strong>1,4 Smic mensuel</strong> au lieu de 1,8 : le Smic retenu est celui du dernier jour du mois qui précède l'arrêt. Avec le Smic de {e2(SMIC_MENSUEL_JUIN)} en vigueur du 1er juin au 30 novembre 2026, le plafond atteint {e2(IJ_MALADIE_PLAFOND)} par mois et l'indemnité ne dépasse pas <strong>{e2(IJ_MALADIE_MAX)} brut par jour</strong>. Pour un arrêt qui commence à partir du 1er janvier 2027, le Smic de {e2(SMIC_MENSUEL_BRUT)} en vigueur depuis le 1er décembre 2026 porte ce plafond à {e2(round(IJ_PLAFOND_SMIC * SMIC_MENSUEL_BRUT, 2))}. Un salarié payé {e(4000)} brut touche donc la même IJ qu'un salarié payé {e(2700)}.</p>
 <p>Les trois premiers jours ne sont pas indemnisés (délai de carence). L'IJ est versée pour chaque jour calendaire, week-end compris, et supporte 6,2 % de CSG et 0,5 % de CRDS. Elle est imposable, sauf pour une affection de longue durée exonérante, et le prélèvement à la source s'y applique.</p>
 <h2>Le maintien de salaire par l'employeur</h2>
 <p>Le Code du travail oblige l'employeur à compléter les IJ dès que le salarié a <strong>un an d'ancienneté</strong>, a envoyé son arrêt sous 48 heures et est pris en charge par la Sécurité sociale. Le complément démarre au 8e jour d'arrêt, ou dès le premier jour pour un accident du travail ou une maladie professionnelle. Il porte la rémunération à 90 % du brut pendant une première période, puis aux deux tiers pendant une seconde, IJ déduites.</p>

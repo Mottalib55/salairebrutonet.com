@@ -8,8 +8,10 @@ Ce script ne touche qu'aux dossiers listés dans PAGES et REDIRECTIONS, et ajout
 leurs adresses au sitemap.xml sans retirer celles qui y sont déjà. Il ne régénère
 ni les pages de montants (qui restent des redirections), ni les autres pages.
 
-Kit de confiance (RECETTE §8.4) : date de mise à jour tirée de git (dernier commit
-de ce script et de calcul.py, jamais la date du jour), éditeur, liens vers la
+Kit de confiance (RECETTE §8.4, MASTERFACTORY IV.8.2) : date de mise à jour propre à
+chaque page. Une page dont le contenu ne change pas garde sa date ; une page qui change
+prend la date du jour du changement. Le lastmod du sitemap suit la date affichée de
+chaque page (sync_lastmod), jamais une date commune. Éditeur, liens vers la
 méthodologie et la confidentialité, sources officielles citées sur chaque page.
 L'en-tête du site (menu) et le marquage GA4/Clarity sont repris de la page servie
 /prime-brut-en-net/, pour rester identiques au reste du site.
@@ -18,6 +20,7 @@ Les chiffres officiels 2026 ont été relevés le 2026-10-26 sur service-public.
 urssaf.fr, insee.fr et retraitesdeletat.gouv.fr : voir les constantes ci-dessous.
 """
 
+import datetime
 import importlib
 import math
 import os
@@ -44,6 +47,7 @@ def page_smic():
     lignes.append(["39 h (4 h sup. à 25 %)", e2(brut39), e2(net39)])
     brut24 = arrondi(SMIC_HORAIRE * 24 * 52 / 12, 2)
     net_janv = net(SMIC_MENSUEL_JANVIER)
+    net_juin = net(SMIC_MENSUEL_JUIN)
     corps = f"""
 <h2>Le SMIC 2026 en chiffres officiels</h2>
 {table(["Montant", "Brut", "Net (indicatif)"], [
@@ -51,20 +55,21 @@ def page_smic():
     ["Mensuel (35 h par semaine)", e2(SMIC_MENSUEL_BRUT), e2(SMIC_NET_MENSUEL_SP)],
     ["Annuel", e2(SMIC_BRUT_ANNUEL_SP), e2(SMIC_NET_ANNUEL_SP)],
 ])}
-{note("Montants en vigueur depuis le 1er juin 2026 en métropole et dans les DROM hors Mayotte, publiés par service-public.gouv.fr. Le net est donné à titre indicatif par l'administration ; notre moteur de calcul retrouve exactement le même net mensuel, " + e2(n35) + ".")}
-<h2>Deux revalorisations en 2026</h2>
-<p>Le SMIC a changé deux fois cette année. Au 1er janvier 2026, le décret n° 2025-1228 du 17 décembre 2025 l'a porté à <strong>{e2(SMIC_HORAIRE_JANVIER)} brut de l'heure</strong>, soit {e2(SMIC_MENSUEL_JANVIER)} par mois. Au 1er juin 2026, l'arrêté du 22 mai 2026 l'a relevé à <strong>{e2(SMIC_HORAIRE)}</strong>, soit {e2(SMIC_MENSUEL_BRUT)} par mois : une hausse de {pct((SMIC_HORAIRE / SMIC_HORAIRE_JANVIER - 1) * 100, 2)}, déclenchée automatiquement parce que les prix avaient progressé d'au moins 2 % depuis la revalorisation précédente.</p>
+{note("Montants en vigueur depuis le 1er décembre 2026 en métropole et dans les DROM hors Mayotte, publiés par service-public.gouv.fr. Le net est donné à titre indicatif par l'administration ; notre moteur de calcul retrouve exactement le même net mensuel, " + e2(n35) + ".")}
+<h2>Trois revalorisations en 2026</h2>
+<p>Le SMIC a changé trois fois cette année. Au 1er janvier 2026, le décret n° 2025-1228 du 17 décembre 2025 l'a porté à <strong>{e2(SMIC_HORAIRE_JANVIER)} brut de l'heure</strong>, soit {e2(SMIC_MENSUEL_JANVIER)} par mois. Au 1er juin 2026, l'arrêté du 22 mai 2026 l'a relevé à <strong>{e2(SMIC_HORAIRE_JUIN)}</strong>, soit {e2(SMIC_MENSUEL_JUIN)} par mois : une hausse de {pct((SMIC_HORAIRE_JUIN / SMIC_HORAIRE_JANVIER - 1) * 100, 2)}, déclenchée automatiquement parce que les prix avaient progressé d'au moins 2 % depuis la revalorisation précédente. Au 1er décembre 2026, le décret n° 2026-1082 du 25 novembre 2026, publié au Journal officiel du 26 novembre, l'a porté à <strong>{e2(SMIC_HORAIRE)}</strong>, soit {e2(SMIC_MENSUEL_BRUT)} par mois : une hausse de {pct((SMIC_HORAIRE / SMIC_HORAIRE_JUIN - 1) * 100, 2)}.</p>
 {table(["Période", "Horaire brut", "Mensuel brut", "Mensuel net estimé"], [
     ["1er janvier au 31 mai 2026", e2(SMIC_HORAIRE_JANVIER), e2(SMIC_MENSUEL_JANVIER), e2(net_janv)],
-    ["Depuis le 1er juin 2026", e2(SMIC_HORAIRE), e2(SMIC_MENSUEL_BRUT), e2(n35)],
+    ["1er juin au 30 novembre 2026", e2(SMIC_HORAIRE_JUIN), e2(SMIC_MENSUEL_JUIN), e2(net_juin)],
+    ["Depuis le 1er décembre 2026", e2(SMIC_HORAIRE), e2(SMIC_MENSUEL_BRUT), e2(n35)],
 ])}
-{note("Le gain net mensuel entre les deux valeurs est de " + e2(n35 - net_janv) + " pour un temps plein.")}
+{note("Le gain net mensuel entre janvier et décembre est de " + e2(n35 - net_janv) + " pour un temps plein.")}
 <h2>SMIC brut et net selon la durée du travail</h2>
 <p>Le taux horaire est le même pour tous les salariés majeurs ; le salaire mensuel suit le nombre d'heures prévu au contrat, multiplié par 52 semaines puis divisé par 12 mois. La dernière ligne montre un contrat à 39 heures : les quatre heures au-delà de 35 heures sont majorées de 25 % et bénéficient de la réduction de cotisations salariales de 11,31 %, ce qui explique un net proportionnellement plus élevé.</p>
 {table(["Durée hebdomadaire", "SMIC brut mensuel", "SMIC net mensuel"], lignes)}
-{note("Calcul : 12,31 € × heures hebdomadaires × 52 ÷ 12, puis cotisations salariales 2026 du régime général (non-cadre). Hors mutuelle d'entreprise.")}
+{note("Calcul : " + e2(SMIC_HORAIRE) + " × heures hebdomadaires × 52 ÷ 12, puis cotisations salariales 2026 du régime général (non-cadre). Hors mutuelle d'entreprise.")}
 <h2>Mayotte</h2>
-<p>Mayotte suit une trajectoire propre de rattrapage. Depuis le 1er juin 2026, le SMIC y est de <strong>{e2(SMIC_MAYOTTE_HORAIRE)} brut de l'heure</strong>, soit {e2(SMIC_MAYOTTE_MENSUEL)} par mois pour 35 heures. Service-public.gouv.fr ne publie pas de montant net pour ce département, dont les taux de cotisations diffèrent : nous n'en donnons donc pas.</p>
+<p>Mayotte suit une trajectoire propre de rattrapage. Depuis le 1er décembre 2026, le SMIC y est de <strong>{e2(SMIC_MAYOTTE_HORAIRE)} brut de l'heure</strong>, soit {e2(SMIC_MAYOTTE_MENSUEL)} par mois pour 35 heures. Service-public.gouv.fr ne publie pas de montant net pour ce département, dont les taux de cotisations diffèrent : nous n'en donnons donc pas.</p>
 <h2>Les montants qui dépendent du SMIC</h2>
 <ul>
 <li>La rémunération minimale des <a href="/salaire-brut-net-alternance-apprentissage/">apprentis</a>, de 27 % à 100 % du SMIC selon l'âge et l'année.</li>
@@ -74,29 +79,29 @@ def page_smic():
 """
     js = """
             var h = v('w-heures');
-            var brut = Math.round(12.31 * h * 52 / 12 * 100) / 100;
+            var brut = Math.round(SMIC_H * h * 52 / 12 * 100) / 100;
             var r = calculerBrutVersNet(brut, 'non-cadre', 1);
             out('r-brut', centimes(brut));
             out('r-net', centimes(r.netAvantImpot));
-            out('r-horaire', centimes(h > 0 ? r.netAvantImpot / (h * 52 / 12) : 0));"""
+            out('r-horaire', centimes(h > 0 ? r.netAvantImpot / (h * 52 / 12) : 0));""".replace("SMIC_H", str(SMIC_HORAIRE))
     return {
         "slug": "smic-brut-net-2026",
-        "title": "SMIC brut net 2026 : 1 867,02 € brut et 1 477,93 € net",
-        "desc": "SMIC brut net 2026 : 12,31 € brut de l'heure depuis le 1er juin, soit 1 867,02 € brut et 1 477,93 € net par mois à 35 h. Tableau selon la durée du travail.",
+        "title": "SMIC brut net 2026 : 1 897,35 € brut et 1 501,94 € net",
+        "desc": "SMIC brut net 2026 : 12,51 € brut de l'heure depuis le 1er décembre, soit 1 897,35 € brut et 1 501,94 € net par mois à 35 h. Tableau selon les heures.",
         "h1": "SMIC brut et net 2026",
         "crumb": "SMIC brut net 2026",
         "widget_titre": "SMIC net selon vos heures",
         "widget": widget([champ("w-heures", "Heures par semaine", "35")],
                          [("r-brut", "SMIC brut mensuel"), ("r-net", "SMIC net mensuel"), ("r-horaire", "Net de l'heure")]),
         "js": js,
-        "citable": f"Depuis le 1er juin 2026, le SMIC s'élève à {e2(SMIC_HORAIRE)} brut de l'heure, soit {e2(SMIC_MENSUEL_BRUT)} brut et environ {e2(SMIC_NET_MENSUEL_SP)} net par mois pour 35 heures par semaine, selon service-public.gouv.fr. Il était de {e2(SMIC_HORAIRE_JANVIER)} de l'heure du 1er janvier au 31 mai 2026. Le passage du brut au net retire environ 20,8 % de cotisations salariales et de CSG-CRDS ; un salarié à temps partiel touche le même taux horaire, proratisé : {e2(net(brut24))} net pour 24 heures par semaine. Côté employeur, la réduction générale dégressive unique efface l'essentiel des cotisations patronales à ce niveau : un temps plein au SMIC coûte environ {e(cout_detail(SMIC_MENSUEL_BRUT)['cout'])} par mois dans une entreprise de moins de onze salariés. À Mayotte, le SMIC horaire brut est de {e2(SMIC_MAYOTTE_HORAIRE)}.",
+        "citable": f"Depuis le 1er décembre 2026, le SMIC s'élève à {e2(SMIC_HORAIRE)} brut de l'heure, soit {e2(SMIC_MENSUEL_BRUT)} brut et environ {e2(SMIC_NET_MENSUEL_SP)} net par mois pour 35 heures par semaine, selon service-public.gouv.fr. Il était de {e2(SMIC_HORAIRE_JANVIER)} de l'heure du 1er janvier au 31 mai 2026, puis de {e2(SMIC_HORAIRE_JUIN)} du 1er juin au 30 novembre. Le passage du brut au net retire environ 20,8 % de cotisations salariales et de CSG-CRDS ; un salarié à temps partiel touche le même taux horaire, proratisé : {e2(net(brut24))} net pour 24 heures par semaine. Côté employeur, la réduction générale dégressive unique efface l'essentiel des cotisations patronales à ce niveau : un temps plein au SMIC coûte environ {e(cout_detail(SMIC_MENSUEL_BRUT)['cout'])} par mois dans une entreprise de moins de onze salariés. À Mayotte, le SMIC horaire brut est de {e2(SMIC_MAYOTTE_HORAIRE)}.",
         "corps": corps,
         "sources": [SRC_SMIC, SRC_TAUX, SRC_PSS, SRC_RGDU],
         "faq": [
             ("Quel est le montant du SMIC net en 2026 ?",
-             f"Depuis le 1er juin 2026, le SMIC net s'élève à environ {e2(SMIC_NET_MENSUEL_SP)} par mois pour 35 heures par semaine, soit {e2(SMIC_NET_HORAIRE_SP)} de l'heure. Ce montant, indiqué à titre indicatif par service-public.gouv.fr, correspond au brut de {e2(SMIC_MENSUEL_BRUT)} après cotisations salariales et CSG-CRDS. Une mutuelle d'entreprise obligatoire le réduit encore de sa part salariale, puis le prélèvement à la source s'applique le cas échéant."),
-            ("Pourquoi le SMIC a-t-il augmenté en juin 2026 ?",
-             f"Le Code du travail prévoit une revalorisation automatique en cours d'année dès que l'indice des prix de référence a progressé d'au moins 2 % depuis la revalorisation précédente. Ce seuil ayant été franchi, l'arrêté du 22 mai 2026 a porté le taux horaire brut de {e2(SMIC_HORAIRE_JANVIER)} à {e2(SMIC_HORAIRE)} au 1er juin 2026, soit une hausse de 2,41 % qui s'applique à tous les salaires versés pour le travail effectué depuis cette date."),
+             f"Depuis le 1er décembre 2026, le SMIC net s'élève à environ {e2(SMIC_NET_MENSUEL_SP)} par mois pour 35 heures par semaine, soit {e2(SMIC_NET_HORAIRE_SP)} de l'heure. Ce montant, indiqué à titre indicatif par service-public.gouv.fr, correspond au brut de {e2(SMIC_MENSUEL_BRUT)} après cotisations salariales et CSG-CRDS. Une mutuelle d'entreprise obligatoire le réduit encore de sa part salariale, puis le prélèvement à la source s'applique le cas échéant."),
+            ("Pourquoi le SMIC a-t-il augmenté en juin puis en décembre 2026 ?",
+             f"Le Code du travail prévoit une revalorisation automatique en cours d'année dès que l'indice des prix de référence a progressé d'au moins 2 % depuis la revalorisation précédente. Ce seuil ayant été franchi, l'arrêté du 22 mai 2026 a porté le taux horaire brut de {e2(SMIC_HORAIRE_JANVIER)} à {e2(SMIC_HORAIRE_JUIN)} au 1er juin 2026, soit une hausse de 2,41 %. Le décret n° 2026-1082 du 25 novembre 2026 l'a ensuite relevé à {e2(SMIC_HORAIRE)} au 1er décembre 2026, soit {pct((SMIC_HORAIRE / SMIC_HORAIRE_JUIN - 1) * 100, 2)} de plus, pour le travail effectué depuis cette date."),
             ("Le SMIC est-il le même pour un temps partiel ?",
              f"Le taux horaire est identique, {e2(SMIC_HORAIRE)} brut, quelle que soit la durée du contrat. Le salaire mensuel minimum se calcule au prorata des heures prévues : un contrat de 24 heures par semaine donne {e2(brut24)} brut et environ {e2(net(brut24))} net par mois. Les heures complémentaires effectuées au-delà de la durée prévue au contrat sont majorées d'au moins 10 %."),
             ("Le SMIC s'applique-t-il aux apprentis et aux stagiaires ?",
@@ -135,9 +140,9 @@ def page_apprenti():
     n78, part78 = net_apprenti(arrondi(SMIC_EXACT * 0.78, 2))
     corps = f"""
 <h2>Salaire minimum d'un apprenti en 2026</h2>
-<p>La rémunération minimale est un pourcentage du SMIC, fixé selon l'âge de l'apprenti et l'année d'exécution du contrat. Avec le SMIC de {e2(SMIC_MENSUEL_BRUT)} brut en vigueur depuis le 1er juin 2026, la grille officielle donne les montants bruts mensuels suivants.</p>
+<p>La rémunération minimale est un pourcentage du SMIC, fixé selon l'âge de l'apprenti et l'année d'exécution du contrat. Avec le SMIC de {e2(SMIC_MENSUEL_BRUT)} brut en vigueur depuis le 1er décembre 2026, la grille officielle donne les montants bruts mensuels suivants.</p>
 {table(["Année", "16-17 ans", "18-20 ans", "21-25 ans", "26 ans et plus"], grille)}
-{note("Source : service-public.gouv.fr, page vérifiée le 8 septembre 2026. Un apprenti de moins de 16 ans est payé comme un 16-17 ans. À partir de 21 ans, le pourcentage s'applique au salaire minimum conventionnel du poste s'il est plus élevé que le SMIC.")}
+{note("Source : service-public.gouv.fr, page vérifiée le 1er décembre 2026. Un apprenti de moins de 16 ans est payé comme un 16-17 ans. À partir de 21 ans, le pourcentage s'applique au salaire minimum conventionnel du poste s'il est plus élevé que le SMIC.")}
 <h2>Du brut au net : la règle des 50 % du SMIC</h2>
 <p>Pour les contrats conclus depuis le 1er mars 2025, l'apprenti est exonéré de cotisations salariales et de CSG-CRDS sur la partie de son salaire qui ne dépasse pas <strong>50 % du SMIC, soit {e2(APPRENTI_SEUIL_EXO)} par mois</strong>. Au-delà, la fraction qui dépasse supporte les cotisations ordinaires : environ 11,31 % pour la retraite de base et complémentaire et 9,53 % de CSG-CRDS, soit près de 20,8 % de la seule part excédentaire.</p>
 {table(["Âge", "Année", "Brut minimum", "Part soumise", "Net estimé"], detail)}
@@ -150,16 +155,16 @@ def page_apprenti():
     js = """
             var grille = {'16': [27, 39, 55], '18': [43, 51, 67], '21': [53, 61, 78], '26': [100, 100, 100]};
             var pc = grille[document.getElementById('w-age').value][parseInt(document.getElementById('w-annee').value)];
-            var brut = Math.round(12.31 * 35 * 52 / 12 * pc) / 100;
-            var part = Math.max(0, brut - 933.51);
+            var brut = Math.round(SMIC_H * 35 * 52 / 12 * pc) / 100;
+            var part = Math.max(0, brut - SEUIL_EXO);
             var net = brut - part * (0.1131 + 0.097 * 0.9825);
             out('r-pct', pc + ' %');
             out('r-brut', centimes(brut));
-            out('r-net', centimes(net));"""
+            out('r-net', centimes(net));""".replace("SMIC_H", str(SMIC_HORAIRE)).replace("SEUIL_EXO", str(APPRENTI_SEUIL_EXO))
     return {
         "slug": "salaire-brut-net-alternance-apprentissage",
         "title": "Salaire apprenti 2026 : brut et net selon l'âge et l'année",
-        "desc": "Salaire apprenti 2026 : de 504,09 € à 1 867,02 € brut selon l'âge et l'année. Net calculé avec l'exonération jusqu'à 50 % du SMIC, grille officielle complète.",
+        "desc": "Salaire apprenti 2026 : de 512,28 € à 1 897,35 € brut selon l'âge et l'année. Net calculé avec l'exonération jusqu'à 50 % du SMIC, grille officielle complète.",
         "h1": "Salaire apprenti 2026 : brut et net",
         "crumb": "Salaire apprenti 2026",
         "widget_titre": "Salaire minimum de l'apprenti",
@@ -168,7 +173,7 @@ def page_apprenti():
                          [("r-pct", "Part du SMIC"), ("r-brut", "Brut minimum"), ("r-net", "Net estimé")],
                          "Contrat conclu depuis le 1er mars 2025, hors salaire conventionnel plus favorable et hors mutuelle."),
         "js": js,
-        "citable": f"En 2026, un apprenti perçoit au minimum de 27 % à 100 % du SMIC selon son âge et son année de contrat, soit de {e2(SMIC_EXACT * 0.27)} à {e2(SMIC_MENSUEL_BRUT)} brut par mois depuis le 1er juin 2026. Pour les contrats conclus depuis le 1er mars 2025, le salaire est exonéré de cotisations salariales et de CSG-CRDS jusqu'à 50 % du SMIC, soit {e2(APPRENTI_SEUIL_EXO)} : le net est égal au brut en dessous de ce seuil, et un apprenti de 26 ans payé au SMIC touche environ {e2(n_max)} net. Le salaire est exonéré d'impôt dans la limite du SMIC annuel. Un apprenti de 18 à 20 ans en première année perçoit ainsi au moins {e2(SMIC_EXACT * 0.43)} brut, sans aucune retenue hors mutuelle d'entreprise.",
+        "citable": f"En 2026, un apprenti perçoit au minimum de 27 % à 100 % du SMIC selon son âge et son année de contrat, soit de {e2(SMIC_EXACT * 0.27)} à {e2(SMIC_MENSUEL_BRUT)} brut par mois depuis le 1er décembre 2026. Pour les contrats conclus depuis le 1er mars 2025, le salaire est exonéré de cotisations salariales et de CSG-CRDS jusqu'à 50 % du SMIC, soit {e2(APPRENTI_SEUIL_EXO)} : le net est égal au brut en dessous de ce seuil, et un apprenti de 26 ans payé au SMIC touche environ {e2(n_max)} net. Le salaire est exonéré d'impôt dans la limite du SMIC annuel. Un apprenti de 18 à 20 ans en première année perçoit ainsi au moins {e2(SMIC_EXACT * 0.43)} brut, sans aucune retenue hors mutuelle d'entreprise.",
         "corps": corps,
         "sources": [SRC_APPRENTI, SRC_APPRENTI_URSSAF, SRC_SMIC, SRC_TAUX],
         "faq": [
@@ -177,7 +182,7 @@ def page_apprenti():
             ("À partir de quel salaire un apprenti paie-t-il des cotisations ?",
              f"Pour les contrats conclus depuis le 1er mars 2025, les cotisations salariales et la CSG-CRDS ne portent que sur la part du salaire qui dépasse 50 % du SMIC, soit {e2(APPRENTI_SEUIL_EXO)} par mois en 2026. Un apprenti de 18 à 20 ans en deuxième année, payé {e2(SMIC_EXACT * 0.51)}, cotise donc seulement sur {e2(SMIC_EXACT * 0.51 - APPRENTI_SEUIL_EXO)}."),
             ("Le salaire d'un apprenti augmente-t-il avec le SMIC ?",
-             f"Oui, automatiquement. La rémunération étant un pourcentage du SMIC, la revalorisation du 1er juin 2026 a relevé tous les minima de 2,41 % sans avenant au contrat. Un apprenti de 21 à 25 ans en première année est ainsi passé de {e2(SMIC_MENSUEL_JANVIER * 0.53)} à {e2(SMIC_EXACT * 0.53)} brut par mois. L'employeur peut toujours verser davantage que le minimum légal."),
+             f"Oui, automatiquement. La rémunération étant un pourcentage du SMIC, chaque revalorisation relève tous les minima sans avenant au contrat : celle du 1er décembre 2026 les a augmentés de {pct((SMIC_HORAIRE / SMIC_HORAIRE_JUIN - 1) * 100, 2)}. Un apprenti de 21 à 25 ans en première année est ainsi passé de {e2(SMIC_HORAIRE_JUIN * 35 * 52 / 12 * 0.53)} à {e2(SMIC_EXACT * 0.53)} brut par mois. L'employeur peut toujours verser davantage que le minimum légal."),
             ("Que se passe-t-il quand l'apprenti change de tranche d'âge ?",
              "Le pourcentage applicable augmente dès le premier jour du mois qui suit l'anniversaire de l'apprenti, sans attendre la nouvelle année de contrat. Un apprenti qui fête ses 21 ans en cours de deuxième année passe ainsi de 51 % à 61 % du SMIC. Le passage à l'année suivante du contrat produit le même effet à sa date anniversaire."),
         ],
@@ -213,7 +218,7 @@ def page_moyen():
 {table(["Catégorie (net mensuel EQTP, 2024)", "Salaire moyen", "Écart à la moyenne"], lignes_csp)}
 {note("Source : Insee Première n° 2079. Les femmes gagnent en moyenne " + i["ecart_fh"] + " % de moins que les hommes en EQTP en 2024.")}
 <h2>Comparer avec le SMIC 2026</h2>
-<p>Le SMIC net 2026, {e2(SMIC_NET_MENSUEL_SP)} par mois depuis le 1er juin, est proche du premier décile mesuré en 2024 ({e(i["d1"])}). Les deux montants ne portent pas sur la même année : au rythme des éditions précédentes, les salaires de 2026 ne seront publiés par l'Insee que fin 2027. Comparer son propre net de 2026 aux repères de 2024 conduit donc à se surestimer légèrement, de l'ordre de la hausse générale des salaires intervenue entre-temps.</p>
+<p>Le SMIC net 2026, {e2(SMIC_NET_MENSUEL_SP)} par mois depuis le 1er décembre, est proche du premier décile mesuré en 2024 ({e(i["d1"])}). Les deux montants ne portent pas sur la même année : au rythme des éditions précédentes, les salaires de 2026 ne seront publiés par l'Insee que fin 2027. Comparer son propre net de 2026 aux repères de 2024 conduit donc à se surestimer légèrement, de l'ordre de la hausse générale des salaires intervenue entre-temps.</p>
 <h2>Du net Insee au brut de votre contrat</h2>
 <p>Le net publié par l'Insee est un net de cotisations et de contributions sociales, avant impôt sur le revenu : il se compare au net avant impôt de votre bulletin, pas au montant viré après prélèvement à la source. Avec les taux 2026 du régime général, un net de {e(i["median_net"])} correspond à environ {e(brut_pour_net(i["median_net"]))} brut par mois pour un non-cadre, et un net de {e(i["moyen_net"])} à environ {e(brut_pour_net(i["moyen_net"]))} brut.</p>
 """
@@ -384,7 +389,7 @@ def page_horaire():
     corps = f"""
 <h2>Taux horaire brut en net : tableau 2026</h2>
 {table(["Brut de l'heure", "Net de l'heure", "Brut mensuel (151,67 h)", "Net mensuel"], lignes)}
-{note("Non-cadre, temps plein de 35 heures par semaine, cotisations salariales 2026, hors mutuelle d'entreprise. La première ligne correspond au SMIC horaire en vigueur depuis le 1er juin 2026.")}
+{note("Non-cadre, temps plein de 35 heures par semaine, cotisations salariales 2026, hors mutuelle d'entreprise. La première ligne correspond au SMIC horaire en vigueur depuis le 1er décembre 2026.")}
 <h2>Pourquoi 151,67 heures par mois</h2>
 <p>Un temps plein de 35 heures par semaine représente 35 × 52 ÷ 12 = <strong>151,67 heures par mois</strong>. C'est ce nombre qui figure sur les bulletins de paie et qui sert à passer d'un taux horaire à un salaire mensuel : 15 € brut de l'heure donnent ainsi {e2(15 * HEURES_MENSUELLES)} brut par mois, quel que soit le nombre de jours ouvrés du mois. Le salaire est dit mensualisé : il ne varie pas entre février et un mois de 31 jours.</p>
 <h2>Le rapport net sur brut est presque constant</h2>
@@ -402,7 +407,7 @@ def page_horaire():
     return {
         "slug": "salaire-brut-net-horaire",
         "title": "Salaire brut net horaire 2026 : du taux horaire au net",
-        "desc": "Salaire brut net horaire 2026 : 12,31 € brut font 9,74 € net. Tableau du SMIC à 30 € de l'heure avec le salaire mensuel sur 151,67 h, et calcul pour vos heures.",
+        "desc": "Salaire brut net horaire 2026 : 12,51 € brut font 9,90 € net. Tableau du SMIC à 30 € de l'heure avec le salaire mensuel sur 151,67 h, et calcul pour vos heures.",
         "h1": "Salaire brut net horaire 2026",
         "crumb": "Salaire brut net horaire",
         "widget_titre": "Taux horaire brut en net",
@@ -418,7 +423,7 @@ def page_horaire():
             ("Comment passer d'un salaire horaire brut au net ?",
              f"Jusqu'au plafond de la Sécurité sociale, multipliez le taux horaire brut par environ 0,792 : les cotisations salariales et la CSG-CRDS représentent près de 20,8 % du brut en 2026. Un taux de 14 € brut donne ainsi environ {e2(net(14 * HEURES_MENSUELLES) / HEURES_MENSUELLES)} net de l'heure. La mutuelle d'entreprise, propre à chaque contrat, réduit encore légèrement ce montant."),
             ("Quel est le SMIC horaire net en 2026 ?",
-             f"Depuis le 1er juin 2026, le SMIC horaire est de {e2(SMIC_HORAIRE)} brut, soit environ {e2(SMIC_NET_HORAIRE_SP)} net selon service-public.gouv.fr. Du 1er janvier au 31 mai 2026, il était de {e2(SMIC_HORAIRE_JANVIER)} brut. Ce taux horaire s'applique à tous les salariés, à temps plein comme à temps partiel."),
+             f"Depuis le 1er décembre 2026, le SMIC horaire est de {e2(SMIC_HORAIRE)} brut, soit environ {e2(SMIC_NET_HORAIRE_SP)} net selon service-public.gouv.fr. Il était de {e2(SMIC_HORAIRE_JANVIER)} brut du 1er janvier au 31 mai 2026, puis de {e2(SMIC_HORAIRE_JUIN)} du 1er juin au 30 novembre. Ce taux horaire s'applique à tous les salariés, à temps plein comme à temps partiel."),
             ("Comment calculer un salaire mensuel à partir du taux horaire ?",
              f"Multipliez le taux horaire par le nombre d'heures hebdomadaires, puis par 52 semaines, et divisez par 12 mois. Pour 35 heures par semaine, cela fait 151,67 heures par mois : 16 € de l'heure donnent {e2(16 * HEURES_MENSUELLES)} brut mensuel. Pour 28 heures par semaine, le même taux donne {e2(16 * 28 * 52 / 12)} brut."),
             ("Le net horaire est-il le même pour un cadre ?",
@@ -630,7 +635,7 @@ def page_fp():
 {table(["Indice majoré", "Traitement brut", "Indemnité différentielle", "Retenue pension 11,10 %", "CSG et CRDS", "Net sans primes"], lignes)}
 {note("Fonctionnaire à temps complet, sans primes, ni indemnité de résidence, ni supplément familial, ni cotisation de complémentaire santé. Valeur du point et minimum de traitement : service-public.gouv.fr, page vérifiée le 1er juin 2026.")}
 <h2>Le plancher du SMIC</h2>
-<p>L'indice majoré minimum est 366, soit un traitement de {e2(calcul_fp(366)['traitement'])} brut par mois, inférieur au SMIC de {e2(SMIC_MENSUEL_BRUT)} en vigueur depuis le 1er juin 2026. Une <strong>indemnité différentielle</strong> complète alors la rémunération jusqu'au SMIC brut. Avec la valeur actuelle du point, tous les indices inférieurs à {int(seuil) + 1} en bénéficient. Pour un fonctionnaire, cette indemnité n'est pas soumise à la retenue pour pension, mais elle supporte la CSG et la CRDS.</p>
+<p>L'indice majoré minimum est 366, soit un traitement de {e2(calcul_fp(366)['traitement'])} brut par mois, inférieur au SMIC de {e2(SMIC_MENSUEL_BRUT)} en vigueur depuis le 1er décembre 2026. Une <strong>indemnité différentielle</strong> complète alors la rémunération jusqu'au SMIC brut. Avec la valeur actuelle du point, tous les indices inférieurs à {int(seuil) + 1} en bénéficient. Pour un fonctionnaire, cette indemnité n'est pas soumise à la retenue pour pension, mais elle supporte la CSG et la CRDS.</p>
 <h2>Les retenues sur le salaire d'un fonctionnaire</h2>
 <ul>
 <li><strong>Retenue pour pension civile</strong> : 11,10 % du traitement indiciaire brut, taux en vigueur depuis le 1er janvier 2020. Elle ne porte pas sur les primes.</li>
@@ -646,7 +651,7 @@ def page_fp():
     js = f"""
             var im = v('w-im'), primes = v('w-primes');
             var t = Math.floor(im * {POINT_ANNUEL_IM100} / 12) / 100;
-            var diff = Math.max(0, 1867.02 - t);
+            var diff = Math.max(0, {SMIC_MENSUEL_BRUT} - t);
             var net = t + diff + primes - t * 0.111 - Math.min(primes, 0.2 * t) * 0.05 - (t + diff + primes) * 0.097 * 0.9825;
             out('r-traitement', centimes(t));
             out('r-brut', centimes(t + diff + primes));
@@ -738,14 +743,14 @@ def page_cout():
                          [("r-charges", "Charges patronales nettes"), ("r-pct", "En % du brut"), ("r-cout", "Coût total (super brut)"), ("r-net", "Net versé au salarié")],
                          "Charges patronales d'une entreprise de moins de 11 salariés, non-cadre, taux Urssaf 2026."),
         "js": js,
-        "citable": f"En 2026, le coût d'un salarié pour son employeur va d'environ {pct((cout_detail(SMIC_MENSUEL_BRUT)['cout'] / SMIC_MENSUEL_BRUT - 1) * 100, 0)} au-dessus du brut au niveau du SMIC à plus de {pct((cout_detail(6000)['cout'] / 6000 - 1) * 100, 0)} pour un salaire de {e(6000)}, dans une entreprise de moins de 11 salariés. L'écart vient de la réduction générale dégressive unique, qui efface jusqu'à 39,81 % du brut en cotisations patronales au SMIC et s'éteint à 3 SMIC. Un salarié payé {e(2000)} brut coûte ainsi environ {e(c2000['cout'])} par mois, pour {e(net(2000))} net versé. Le calcul retient les taux Urssaf 2026 et un taux accidents du travail de 1 % : maladie 13 %, vieillesse 10,66 %, allocations familiales 5,25 %, chômage 4,00 %, retraite complémentaire 6,01 % sur la tranche 1.",
+        "citable": f"En 2026, le coût d'un salarié pour son employeur va d'environ {pct((cout_detail(SMIC_MENSUEL_BRUT)['cout'] / SMIC_MENSUEL_BRUT - 1) * 100, 0)} au-dessus du brut au niveau du SMIC à plus de {pct((cout_detail(6000)['cout'] / 6000 - 1) * 100, 0)} pour un salaire de {e(6000)}, dans une entreprise de moins de 11 salariés. L'écart vient de la réduction générale dégressive unique, qui efface jusqu'à 39,81 % du brut en cotisations patronales au SMIC du 1er janvier 2026 et s'éteint à 3 fois ce SMIC ; la formule garde la valeur de janvier toute l'année. Un salarié payé {e(2000)} brut coûte ainsi environ {e(c2000['cout'])} par mois, pour {e(net(2000))} net versé. Le calcul retient les taux Urssaf 2026 et un taux accidents du travail de 1 % : maladie 13 %, vieillesse 10,66 %, allocations familiales 5,25 %, chômage 4,00 %, retraite complémentaire 6,01 % sur la tranche 1.",
         "corps": corps,
         "sources": [SRC_TAUX, SRC_RGDU, SRC_PSS, SRC_HS_PATRONAL],
         "faq": [
             ("Combien coûte un salarié payé 2 000 € brut ?",
              f"En 2026, dans une entreprise de moins de onze salariés, un non-cadre payé {e(2000)} brut coûte environ {e(c2000['cout'])} par mois, avec un taux accidents du travail de 1 %. Les cotisations patronales brutes atteignent {e(c2000['charges'])}, mais la réduction générale dégressive unique en retire {e(c2000['rgdu'])}. Le salarié perçoit {e(net(2000))} net avant impôt."),
             ("Qu'est-ce que la réduction générale dégressive unique ?",
-             "C'est l'allègement de cotisations patronales en vigueur depuis le 1er janvier 2026 pour les salaires inférieurs à 3 SMIC. Son coefficient est maximal au SMIC, 39,81 % du brut dans les entreprises de moins de 50 salariés, puis diminue jusqu'à un plancher de 2 % juste avant 3 SMIC, et s'annule au-delà. Il porte sur la maladie, la vieillesse, les allocations familiales, la retraite complémentaire et le chômage."),
+             "C'est l'allègement de cotisations patronales en vigueur depuis le 1er janvier 2026 pour les salaires inférieurs à 3 SMIC. Son coefficient est maximal au SMIC du 1er janvier 2026, 39,81 % du brut dans les entreprises de moins de 50 salariés, puis diminue jusqu'à un plancher de 2 % juste avant 3 SMIC, et s'annule au-delà. Il porte sur la maladie, la vieillesse, les allocations familiales, la retraite complémentaire et le chômage."),
             ("Pourquoi le coût employeur augmente-t-il plus vite que le brut ?",
              f"Parce que la réduction générale diminue à mesure que le salaire monte. Entre le SMIC et 3 SMIC, chaque euro de brut supplémentaire fait perdre une partie de l'allègement. Passer un salarié de {e(2000)} à {e(3000)} brut coûte ainsi {e(cout_detail(3000)['cout'] - c2000['cout'])} de plus à l'employeur, alors que le salarié ne gagne que {e(net(3000) - net(2000))} net de plus."),
             ("Quel pourcentage du brut représentent les charges patronales ?",
@@ -773,7 +778,7 @@ def page_non_cadre():
     corps = f"""
 <h2>Salaire brut en net pour un non-cadre en 2026</h2>
 {table(["Brut mensuel", "Cotisations salariales", "Net avant impôt", "Net annuel"], lignes)}
-{note("Régime général 2026, hors mutuelle d'entreprise. La première ligne correspond au SMIC à temps plein depuis le 1er juin 2026.")}
+{note("Régime général 2026, hors mutuelle d'entreprise. La première ligne correspond au SMIC à temps plein depuis le 1er décembre 2026.")}
 <h2>Les sept lignes du bulletin, pour 2 500 € brut</h2>
 {table(["Cotisation", "Taux", "Assiette", "Montant"], det, ["Total", "", "", e2(r["total_salarial"])])}
 {note("Net avant impôt : " + e2(r["net_avant_impot"]) + ". Taux salariaux Urssaf 2026 ; Agirc-Arrco et CEG sur la tranche 1, confirmés par l'Urssaf dans sa page sur les heures supplémentaires.")}
@@ -843,7 +848,7 @@ def page_alsace():
     return {
         "slug": "salaire-brut-net-alsace-moselle",
         "title": "Salaire brut net Alsace-Moselle 2026 : cotisation de 1,30 %",
-        "desc": "Salaire brut net Alsace-Moselle 2026 : cotisation maladie supplémentaire de 1,30 % dans le 57, le 67 et le 68. Net comparé au régime général de 1 867 à 5 000 €.",
+        "desc": "Salaire brut net Alsace-Moselle 2026 : cotisation maladie supplémentaire de 1,30 % dans le 57, le 67 et le 68. Net comparé au régime général de 1 897 à 5 000 €.",
         "h1": "Salaire brut net en Alsace-Moselle",
         "crumb": "Alsace-Moselle",
         "widget_titre": "Net en Alsace-Moselle",
@@ -878,11 +883,11 @@ def page_journalier():
     corps = f"""
 <h2>Salaire journalier brut en net : tableau 2026</h2>
 {table(["Brut par jour", "Net par jour", "Brut mensuel équivalent", "Net mensuel équivalent"], lignes)}
-{note("Journée de 7 heures, mois de 151,67 heures soit 21,67 jours, non-cadre, cotisations 2026, hors mutuelle. La première ligne correspond au SMIC horaire de 12,31 € sur 7 heures.")}
+{note("Journée de 7 heures, mois de 151,67 heures soit 21,67 jours, non-cadre, cotisations 2026, hors mutuelle. La première ligne correspond au SMIC horaire de " + e2(SMIC_HORAIRE) + " sur 7 heures.")}
 <h2>De la journée au mois</h2>
 <p>Un temps plein de 35 heures par semaine représente 151,67 heures par mois, soit <strong>21,67 journées de 7 heures</strong>. C'est le coefficient qui permet de passer d'un salaire journalier à un équivalent mensuel : {e(150)} brut par jour correspondent à {e(150 * jours)} brut par mois. Le nombre de jours ouvrés varie d'un mois à l'autre, mais un salarié mensualisé perçoit le même salaire chaque mois.</p>
 <h2>SMIC journalier 2026</h2>
-<p>Avec un SMIC horaire de {e2(SMIC_HORAIRE)} brut depuis le 1er juin 2026, une journée de 7 heures vaut au minimum <strong>{e2(SMIC_HORAIRE * 7)} brut</strong>, soit environ {e2(net(SMIC_MENSUEL_BRUT) / jours)} net. Du 1er janvier au 31 mai 2026, elle valait {e2(SMIC_HORAIRE_JANVIER * 7)} brut.</p>
+<p>Avec un SMIC horaire de {e2(SMIC_HORAIRE)} brut depuis le 1er décembre 2026, une journée de 7 heures vaut au minimum <strong>{e2(SMIC_HORAIRE * 7)} brut</strong>, soit environ {e2(net(SMIC_MENSUEL_BRUT) / jours)} net. Du 1er janvier au 31 mai 2026, elle valait {e2(SMIC_HORAIRE_JANVIER * 7)} brut.</p>
 <h2>Cadres au forfait jours</h2>
 <p>Les cadres au forfait annuel travaillent au plus 218 jours par an et sont payés au mois, pas à la journée. Un salaire journalier n'a de sens pour eux que pour valoriser des jours de repos rachetés : lorsque le salarié renonce à des jours de repos après avoir travaillé au moins 218 jours, leur rémunération bénéficie de la réduction de cotisations salariales applicable aux heures supplémentaires.</p>
 <h2>CDD, intérim et vacations</h2>
@@ -898,7 +903,7 @@ def page_journalier():
     return {
         "slug": "salaire-brut-net-journalier",
         "title": "Salaire journalier brut net 2026 : tableau et calcul du net",
-        "desc": f"Salaire journalier brut net 2026 : 86,17 € brut par jour au SMIC sur 7 h, soit {e2(net(SMIC_MENSUEL_BRUT) / jours)} net. Tableau de 100 à 400 € par jour, équivalent mensuel sur 21,67 jours.",
+        "desc": f"Salaire journalier brut net 2026 : {e2(SMIC_HORAIRE * 7)} brut par jour au SMIC sur 7 h, soit {e2(net(SMIC_MENSUEL_BRUT) / jours)} net. Tableau de 100 à 400 € par jour, équivalent mensuel sur 21,67 jours.",
         "h1": "Salaire journalier brut et net 2026",
         "crumb": "Salaire journalier",
         "widget_titre": "Salaire par jour en net",
@@ -916,7 +921,7 @@ def page_journalier():
             ("Combien de jours compte un mois de travail ?",
              "Pour un temps plein de 35 heures, on retient 151,67 heures par mois, soit 21,67 journées de 7 heures. Ce chiffre est une moyenne annuelle : un mois réel compte entre 20 et 23 jours ouvrés. Un salarié mensualisé est payé le même montant chaque mois ; seuls les contrats rémunérés à la journée suivent le nombre de jours effectivement travaillés."),
             ("Quel est le SMIC journalier en 2026 ?",
-             f"Pour une journée de 7 heures, le SMIC journalier est de {e2(SMIC_HORAIRE * 7)} brut depuis le 1er juin 2026, contre {e2(SMIC_HORAIRE_JANVIER * 7)} du 1er janvier au 31 mai. En net, cela représente environ {e2(net(SMIC_MENSUEL_BRUT) / jours)} par jour. Une journée plus longue se paie en proportion, avec des majorations au-delà de 35 heures dans la semaine."),
+             f"Pour une journée de 7 heures, le SMIC journalier est de {e2(SMIC_HORAIRE * 7)} brut depuis le 1er décembre 2026, contre {e2(SMIC_HORAIRE_JUIN * 7)} du 1er juin au 30 novembre et {e2(SMIC_HORAIRE_JANVIER * 7)} du 1er janvier au 31 mai. En net, cela représente environ {e2(net(SMIC_MENSUEL_BRUT) / jours)} par jour. Une journée plus longue se paie en proportion, avec des majorations au-delà de 35 heures dans la semaine."),
             ("Comment passer d'un salaire journalier à un salaire mensuel ?",
              f"Multipliez le salaire journalier par 21,67 pour un temps plein de 35 heures par semaine. Une journée à {e(200)} brut correspond à {e(200 * jours)} brut par mois, soit environ {e(net(200 * jours))} net. Pour un temps partiel de trois jours par semaine, multipliez plutôt par 13, soit trois jours sur 52 semaines divisés par douze mois."),
         ],
@@ -977,6 +982,40 @@ def controler(p):
     if "—" in p["title"] + p["desc"] + p["corps"] + p["citable"] + "".join(r for _, r in p["faq"]):
         erreurs.append("tiret cadratin")
     return erreurs
+
+
+def date_affichee(chemin):
+    """Date « Mise à jour le » affichée par une page déjà écrite, ou None."""
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            m = re.search(r'Mise à jour le <time datetime="(\d{4}-\d{2}-\d{2})"', f.read())
+    except FileNotFoundError:
+        return None
+    return m.group(1) if m else None
+
+
+def lisible(iso):
+    a, m, j = iso.split("-")
+    return f"{int(j)} {MOIS_FR[int(m) - 1]} {a}"
+
+
+def sync_lastmod():
+    """lastmod de chaque adresse du sitemap = date affichée par la page (IV.8.2)."""
+    chemin = os.path.join(BASE_DIR, "sitemap.xml")
+    with open(chemin, encoding="utf-8") as f:
+        xml = f.read()
+
+    def bloc(m):
+        loc = m.group(1)
+        d = date_affichee(os.path.join(BASE_DIR, loc[len(BASE_URL) + 1:], "index.html"))
+        corps = re.sub(r"\s*<lastmod>[^<]*</lastmod>", "", m.group(2))
+        if d:
+            corps = f"\n        <lastmod>{d}</lastmod>" + corps
+        return f"<loc>{loc}</loc>{corps}</url>"
+
+    xml = re.sub(r"<loc>([^<]+)</loc>(.*?)</url>", bloc, xml, flags=re.S)
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(xml)
 
 
 def maj_sitemap(maj_iso):
@@ -1043,12 +1082,20 @@ def main():
     if controle_seul:
         print(f"  ✓ {len(pages)} pages conformes (rien n'a été écrit)")
         return
+    aujourdhui = datetime.date.today().isoformat()
     for p in pages:
         dossier = os.path.join(sortie or BASE_DIR, p["slug"])
         os.makedirs(dossier, exist_ok=True)
-        with open(os.path.join(dossier, "index.html"), "w", encoding="utf-8") as f:
-            f.write(rendre(p, gabarit, maj_iso, maj_lisible, titres))
-        print(f"  ✓ {p['slug']}/ ({len(p['title'])} / {len(p['desc'])} car.)")
+        fichier = os.path.join(dossier, "index.html")
+        # Page inchangée : elle garde sa date. Page modifiée : date du jour du changement.
+        ancienne = date_affichee(os.path.join(BASE_DIR, p["slug"], "index.html"))
+        doc = rendre(p, gabarit, ancienne, lisible(ancienne), titres) if ancienne else None
+        actuel = open(fichier, encoding="utf-8").read() if os.path.exists(fichier) else None
+        if doc is None or doc != actuel:
+            doc = rendre(p, gabarit, aujourdhui, lisible(aujourdhui), titres)
+        with open(fichier, "w", encoding="utf-8") as f:
+            f.write(doc)
+        print(f"  ✓ {p['slug']}/ ({len(p['title'])} / {len(p['desc'])} car.) {date_affichee(fichier)}")
     if sortie:
         return
     for src, cible in REDIRECTIONS.items():
@@ -1056,8 +1103,8 @@ def main():
             f.write(REDIRECT_HTML.format(url=f"{BASE_URL}/{cible}/"))
         print(f"  ↪ {src}/ → /{cible}/")
     n = maj_sitemap(maj_iso or "2026-10-26")
-    print(f"  ✓ sitemap.xml ({n} adresses ajoutées)")
-    print(f"Date de mise à jour affichée : {maj_lisible or '(aucune, pas d’historique git)'}")
+    sync_lastmod()
+    print(f"  ✓ sitemap.xml ({n} adresses ajoutées, lastmod = date affichée de chaque page)")
 
 
 if __name__ == "__main__":

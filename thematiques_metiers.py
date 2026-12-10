@@ -6,7 +6,7 @@ enseignant, interne en médecine, aide-soignant, infirmier. Importé par generat
 Chiffres relevés le 27 octobre 2026 :
 - assistants maternels : fiche DREETS Pays de la Loire au 12 juin 2026 (minimum conventionnel
   4,20 € brut et 3,28 € net par heure et par enfant depuis le 1er juin 2026, 4,37 € et 3,41 € avec
-  le titre AM-GE, plancher légal 0,281 SMIC = 3,46 €, indemnité d'entretien 3,92 € pour 9 h,
+  le titre AM-GE, plancher légal 0,281 SMIC = 3,52 € depuis le 1er décembre 2026, indemnité d'entretien 3,92 € pour 9 h,
   plancher 2,65 €), article D423-9 du CASF, Urssaf (actualité « ce qui change au 1er juin 2026 ») ;
 - Syntec (IDCC 1486) : accord du 26 juin 2024 sur les salaires minimaux (annexe III), étendu par
   arrêté du 8 novembre 2024, en vigueur depuis le 1er janvier 2025, aucun accord salarial plus récent
@@ -95,7 +95,7 @@ AM_BRUT = 4.20            # minimum conventionnel depuis le 1er juin 2026
 AM_NET = 3.28
 AM_BRUT_TITRE = 4.37
 AM_NET_TITRE = 3.41
-AM_PLANCHER = 3.46        # 0,281 × 12,31 €
+AM_PLANCHER = 3.52        # 0,281 × 12,51 € (Smic du 1er décembre 2026)
 AM_RATIO = AM_NET / AM_BRUT
 AM_ENTRETIEN_9H = 3.92
 AM_ENTRETIEN_MIN = 2.65

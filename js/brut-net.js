@@ -1,6 +1,6 @@
 const PSS_MENSUEL = 4005;
 const PSS_ANNUEL = 48060;
-const SMIC_MENSUEL_BRUT = 1867.02; // 12,31 EUR/h depuis le 1er juin 2026
+const SMIC_MENSUEL_BRUT = 1897.35; // 12,51 EUR/h depuis le 1er decembre 2026
 const SMIC_MENSUEL_JANVIER = 1823.03; // SMIC du 1er janvier, reference de la reduction generale
 function calculerCotisationsSalariales(brutMensuel, statut, options) {
 options = options || {};

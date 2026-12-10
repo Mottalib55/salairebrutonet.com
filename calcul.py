@@ -9,7 +9,9 @@ ordre de calcul, mêmes arrondis. Utilisé par generate-thematiques.py, generate
 Sources des paramètres (vérifiées le 2026-10-26) :
   - plafond de la Sécurité sociale 2026 : URSSAF, 4 005 € par mois, 48 060 € par an ;
   - SMIC : 12,02 € brut de l'heure au 1er janvier 2026 (décret n° 2025-1228),
-    12,31 € depuis le 1er juin 2026 (arrêté du 22 mai 2026), service-public.gouv.fr F2300 ;
+    12,31 € du 1er juin au 30 novembre 2026 (arrêté du 22 mai 2026),
+    12,51 € depuis le 1er décembre 2026 (décret n° 2026-1082 du 25 novembre 2026),
+    service-public.gouv.fr F2300 (vérifié le 1er décembre 2026, relu le 2026-12-10) ;
   - taux salariaux : URSSAF, taux de cotisations secteur privé 2026 ;
   - réduction générale dégressive unique : URSSAF, coefficient des entreprises
     de moins de 50 salariés.
@@ -20,10 +22,12 @@ import math
 PSS_MENSUEL = 4005
 PSS_ANNUEL = 48060
 PSS_HORAIRE = 30
-PSS_MENSUEL_2027 = 4075         # annoncé par le BOSS (service-public A15386, 19 octobre 2026), arrêté à paraître
+PSS_MENSUEL_2027 = 4075         # arrêté du 18 novembre 2026, JO du 28 novembre (service-public A15386)
 PSS_ANNUEL_2027 = 48900
-SMIC_HORAIRE = 12.31            # depuis le 1er juin 2026
-SMIC_MENSUEL_BRUT = 1867.02     # 12,31 € × 151,67 h
+SMIC_HORAIRE = 12.51            # depuis le 1er décembre 2026
+SMIC_MENSUEL_BRUT = 1897.35     # 12,51 € × 151,67 h
+SMIC_HORAIRE_JUIN = 12.31       # du 1er juin au 30 novembre 2026
+SMIC_MENSUEL_JUIN = 1867.02
 SMIC_HORAIRE_JANVIER = 12.02    # du 1er janvier au 31 mai 2026
 SMIC_MENSUEL_JANVIER = 1823.03  # référence de la réduction générale 2026
 HEURES_MENSUELLES = 151.67      # 35 h × 52 / 12
@@ -36,7 +40,7 @@ def arrondi(val, decimales=0):
 
 
 def calculer_cotisations_salariales(brut_mensuel, statut, alsace_moselle=False, pss=PSS_MENSUEL):
-    """pss : plafond mensuel de l'année (4 005 € en 2026, 4 075 € annoncés pour 2027)."""
+    """pss : plafond mensuel de l'année (4 005 € en 2026, 4 075 € en 2027)."""
     PSS_MENSUEL = pss
     is_cadre = statut == "cadre"
     t1 = min(brut_mensuel, PSS_MENSUEL)

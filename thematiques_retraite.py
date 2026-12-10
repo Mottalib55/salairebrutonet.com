@@ -41,13 +41,13 @@ MIN_CONTRIBUTIF_BASE = 756.29
 MIN_CONTRIBUTIF_PLAFOND = 1410.89
 PENSION_MAX = PSS_MENSUEL * 0.5   # 2 002,50 € brut par mois
 POINT_AGIRC_ARRCO = 1.4386        # valeur de service du 1er novembre 2025 au 31 octobre 2026
-# Prime d'activité : décret n° 2026-222 du 30 mars 2026, service-public.gouv.fr F2882 (vérifié le 1er juin 2026)
+# Prime d'activité : décret n° 2026-222 du 30 mars 2026, service-public.gouv.fr F2882 (vérifié le 1er décembre 2026, relu le 2026-12-10)
 PA_MF = {("seul", 0): 638.28, ("seul", 1): 957.42, ("seul", 2): 1148.90,
          ("couple", 0): 957.42, ("couple", 1): 1148.90, ("couple", 2): 1340.39}
 PA_ENFANT_SUPP = 255.31
 PA_TAUX_REVENUS = 0.5985
-PA_BONIF_DEBUT = 726.29           # 59 × Smic horaire (12,31 €)
-PA_BONIF_PLEINE = 1698.78         # 138 × Smic horaire (12,31 €)
+PA_BONIF_DEBUT = 738.09           # 59 × Smic horaire (12,51 €)
+PA_BONIF_PLEINE = 1726.38         # 138 × Smic horaire (12,51 €)
 PA_BONIF_MAX = 240.63             # 37,7 % du montant forfaitaire
 PA_FORFAIT_LOGEMENT = {1: 76.59, 2: 153.19, 3: 189.57}
 PA_MINIMUM_VERSE = 15
@@ -448,12 +448,12 @@ def page_prime_activite():
     ["Bonification maximale", f"{e2(PA_BONIF_MAX)} dès {e2(PA_BONIF_PLEINE)}"],
     ["Forfait logement 1, 2, 3 personnes et plus", f"{e2(76.59)}, {e2(153.19)}, {e2(189.57)}"],
 ])}
-{note("Décret n° 2026-222 du 30 mars 2026 et service-public.gouv.fr, fiche F2882 vérifiée le 1er juin 2026. Les seuils de la bonification (59 et 138 fois le Smic horaire) sont ceux calculés par service-public avec le Smic de 12,31 € ; une page de la Caf publiée en avril les donne avec le Smic de janvier (1 658,76 € pour le plein).")}
+{note("Décret n° 2026-222 du 30 mars 2026 et service-public.gouv.fr, fiche F2882 vérifiée le 1er décembre 2026. Les seuils de la bonification (59 et 138 fois le Smic horaire) sont ceux calculés par service-public avec le Smic de 12,51 € du 1er décembre 2026 ; une page de la Caf publiée en avril les donne avec le Smic de janvier (1 658,76 € pour le plein).")}
 <h2>Ce que change la réforme d'avril 2026</h2>
 <p>Le décret du 30 mars 2026 a revalorisé le forfait de 0,8 % et surtout renforcé la bonification individuelle : son maximum passe de 29,101 % à 37,7 % du montant forfaitaire, soit {e2(PA_BONIF_MAX)}, et il est atteint à 138 fois le Smic horaire au lieu de 120. Les salariés payés entre le Smic et 1,15 Smic sont les premiers gagnants. Les premiers versements recalculés sont intervenus à partir de juillet 2026, selon le trimestre déclaré.</p>
 <h2>Montant selon le salaire, personne seule</h2>
 {table(["Revenus d'activité nets", "Bonification", "Prime sans aide au logement", "Prime avec aide au logement"], lignes)}
-{note(f"Personne seule sans enfant ni autre ressource. La ligne {e2(smic_net)} correspond au Smic net à temps plein depuis le 1er juin 2026.")}
+{note(f"Personne seule sans enfant ni autre ressource. La ligne {e2(smic_net)} correspond au Smic net à temps plein depuis le 1er décembre 2026.")}
 <h2>Montant selon la composition du foyer</h2>
 {table(["Foyer, 1 200 € nets de salaire", "Montant forfaitaire", "Prime estimée"], fam)}
 {note("Sans aide au logement ni autre ressource ; dans les couples, un seul membre travaille. Le montant majoré des parents isolés, accordé sous conditions pendant une durée limitée, n'est pas pris en compte.")}

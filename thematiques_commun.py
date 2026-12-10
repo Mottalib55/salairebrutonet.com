@@ -15,7 +15,7 @@ import subprocess
 
 from calcul import (
     HEURES_MENSUELLES, PSS_ANNUEL, PSS_HORAIRE, PSS_MENSUEL, SMIC_HORAIRE, SMIC_HORAIRE_JANVIER,
-    SMIC_MENSUEL_BRUT, SMIC_MENSUEL_JANVIER, arrondi, calculer_brut_vers_net, fmt, fmt2,
+    SMIC_HORAIRE_JUIN, SMIC_MENSUEL_BRUT, SMIC_MENSUEL_JANVIER, SMIC_MENSUEL_JUIN, arrondi, calculer_brut_vers_net, fmt, fmt2,
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -24,22 +24,23 @@ MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
            "août", "septembre", "octobre", "novembre", "décembre"]
 
 # ── Chiffres officiels 2026 (relevés le 2026-10-26) ───────────────────────────
-# SMIC : service-public.gouv.fr F2300 (vérifié le 1er juin 2026), arrêté du 22 mai 2026
-SMIC_NET_HORAIRE_SP = 9.74
-SMIC_NET_MENSUEL_SP = 1477.93
-SMIC_BRUT_ANNUEL_SP = 22404.20
-SMIC_NET_ANNUEL_SP = 17735.19
-SMIC_MAYOTTE_HORAIRE = 9.56
-SMIC_MAYOTTE_MENSUEL = 1449.93
-# Apprentis : service-public.gouv.fr F2918 (vérifié le 8 septembre 2026)
+# SMIC : service-public.gouv.fr F2300 (vérifié le 1er décembre 2026, relu le 2026-12-10),
+# décret n° 2026-1082 du 25 novembre 2026 (JO du 26 novembre)
+SMIC_NET_HORAIRE_SP = 9.90
+SMIC_NET_MENSUEL_SP = 1501.94
+SMIC_BRUT_ANNUEL_SP = 22768.20
+SMIC_NET_ANNUEL_SP = 18023.34
+SMIC_MAYOTTE_HORAIRE = 9.71
+SMIC_MAYOTTE_MENSUEL = 1472.68
+# Apprentis : service-public.gouv.fr F2918 (vérifié le 1er décembre 2026, relu le 2026-12-10)
 APPRENTI_GRILLE = {  # âge -> pourcentages du SMIC en 1re, 2e, 3e année
     "16-17 ans": (27, 39, 55),
     "18-20 ans": (43, 51, 67),
     "21-25 ans": (53, 61, 78),
     "26 ans et plus": (100, 100, 100),
 }
-APPRENTI_SEUIL_EXO = 933.51
-# Service-public calcule les pourcentages sur le SMIC non arrondi : 12,31 € × 35 h × 52 / 12
+APPRENTI_SEUIL_EXO = 948.68
+# Service-public calcule les pourcentages sur le SMIC non arrondi : 12,51 € × 35 h × 52 / 12
 SMIC_EXACT = SMIC_HORAIRE * 35 * 52 / 12  # 50 % du SMIC, contrats conclus depuis le 1er mars 2025
 # Stage : service-public.gouv.fr F32131 et urssaf.fr (montants au 1er janvier 2026)
 GRATIFICATION_HORAIRE = 4.50  # 15 % du plafond horaire de la Sécurité sociale (30 €)
@@ -328,6 +329,7 @@ def rendre(p, gabarit, maj_iso, maj_lisible, titres):
     }})();
     </script>
     {menu}
+<script src="/js/indice-tableaux.js" defer></script>
 </body></html>
 """
     return nbsp(doc)

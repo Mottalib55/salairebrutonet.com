@@ -120,7 +120,7 @@ def page_rc():
 <h2>Indemnité minimale de rupture conventionnelle selon le salaire et l'ancienneté</h2>
 <p>L'indemnité spécifique de rupture conventionnelle ne peut pas être inférieure à l'indemnité légale de licenciement, ou à l'indemnité conventionnelle si votre convention collective prévoit mieux. Contrairement au licenciement, elle est due quelle que soit l'ancienneté : un salarié présent depuis cinq mois a droit au prorata. Le calcul retient un quart de mois de salaire par année jusqu'à dix ans, puis un tiers de mois par année au-delà.</p>
 {table(["Ancienneté", "Au SMIC", "2 500 € brut", "3 500 € brut", "5 000 € brut"], lignes)}
-{note("Salaire de référence brut mensuel : moyenne des 12 derniers mois ou des 3 derniers mois, primes annuelles proratisées, selon la formule la plus favorable. SMIC à " + e2(SMIC_MENSUEL_BRUT) + " depuis le 1er juin 2026. Minimum légal : une convention collective peut prévoir davantage.")}
+{note("Salaire de référence brut mensuel : moyenne des 12 derniers mois ou des 3 derniers mois, primes annuelles proratisées, selon la formule la plus favorable. SMIC à " + e2(SMIC_MENSUEL_BRUT) + " depuis le 1er décembre 2026. Minimum légal : une convention collective peut prévoir davantage.")}
 <h2>Le calendrier, de l'entretien au premier versement</h2>
 <ul>
 <li><strong>Entretien et signature</strong> : au moins un entretien ; la convention peut être signée le jour même.</li>
