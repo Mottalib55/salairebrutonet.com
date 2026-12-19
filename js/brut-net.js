@@ -155,6 +155,12 @@ totalPatronal: Math.round(patronales.total * 100) / 100,
 tauxCotisationsSalariales: Math.round((salariales.total / brutEffectif) * 1000) / 10,
 };
 }
+// Net avant impôt d'une prime ajoutée à un salaire mensuel. La prime est lissée sur 12 mois,
+// comme la régularisation annuelle du plafond de la Sécurité sociale.
+function calculerPrimeNette(primeBrute, salaireBrutMensuel, statut, options) {
+var net = function (b) { return b - calculerCotisationsSalariales(b, statut, options).total; };
+return Math.round((net(salaireBrutMensuel + primeBrute / 12) - net(salaireBrutMensuel)) * 12 * 100) / 100;
+}
 function calculerNetVersBrut(netMensuelCible, statut, tempsTravail, options) {
 statut = statut || 'non-cadre';
 tempsTravail = tempsTravail != null ? tempsTravail : 1;

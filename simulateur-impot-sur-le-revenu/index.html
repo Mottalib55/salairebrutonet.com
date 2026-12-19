@@ -406,11 +406,11 @@
                                     <span class="text-slate-400 font-normal" id="label-declarant1">(vous)</span>
                                 </label>
                                 <div class="relative">
-                                    <input type="number" id="income1-input" value="40000" min="0" max="500000" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
+                                    <input type="number" id="income1-input" aria-label="Revenu net imposable (vous)" value="40000" min="0" max="500000" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
                                     <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">€</span>
                                 </div>
                             </div>
-                            <input type="range" id="income1-slider" min="0" max="200000" step="500" value="40000" class="w-full h-2 rounded-lg cursor-pointer">
+                            <input type="range" id="income1-slider" aria-label="Revenu net imposable (vous)" min="0" max="200000" step="500" value="40000" class="w-full h-2 rounded-lg cursor-pointer">
                             <div class="flex justify-between mt-1">
                                 <span class="text-xs text-slate-400">0 €</span>
                                 <span class="text-xs text-slate-400">200 000 €+</span>
@@ -436,11 +436,11 @@
                             <div class="flex justify-between items-center mb-2">
                                 <label class="text-sm font-medium text-slate-700">Revenu net imposable <span class="text-slate-400 font-normal">(conjoint)</span></label>
                                 <div class="relative">
-                                    <input type="number" id="income2-input" value="0" min="0" max="500000" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
+                                    <input type="number" id="income2-input" aria-label="Revenu net imposable (conjoint)" value="0" min="0" max="500000" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
                                     <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">€</span>
                                 </div>
                             </div>
-                            <input type="range" id="income2-slider" min="0" max="200000" step="500" value="0" class="w-full h-2 rounded-lg cursor-pointer">
+                            <input type="range" id="income2-slider" aria-label="Revenu net imposable (conjoint)" min="0" max="200000" step="500" value="0" class="w-full h-2 rounded-lg cursor-pointer">
                         </div>
 
                         <!-- Autres revenus -->
@@ -456,7 +456,7 @@
                                 <div>
                                     <label class="block text-xs font-medium text-slate-500 mb-2">Revenus fonciers nets</label>
                                     <div class="relative">
-                                        <input type="number" id="income-foncier" value="0" min="0" class="block w-full rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm transition-all">
+                                        <input type="number" id="income-foncier" aria-label="Revenus fonciers nets" value="0" min="0" class="block w-full rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm transition-all">
                                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">€</span>
                                     </div>
                                 </div>
@@ -496,11 +496,11 @@
                                 <div class="flex justify-between items-center mb-2">
                                     <label class="text-sm font-medium text-slate-700">Montant versé sur le PER</label>
                                     <div class="relative">
-                                        <input type="number" id="per-amount" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-emerald-500 text-sm font-semibold transition-all">
+                                        <input type="number" id="per-amount" aria-label="Montant versé sur le PER" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-emerald-500 text-sm font-semibold transition-all">
                                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">€</span>
                                     </div>
                                 </div>
-                                <input type="range" id="per-slider" min="0" max="30000" step="100" value="0" class="w-full h-2 rounded-lg cursor-pointer">
+                                <input type="range" id="per-slider" aria-label="Montant versé sur le PER" min="0" max="30000" step="100" value="0" class="w-full h-2 rounded-lg cursor-pointer">
                                 <div class="flex justify-between mt-1">
                                     <span class="text-xs text-slate-400">0 €</span>
                                     <span class="text-xs text-slate-400">30 000 €</span>
@@ -521,7 +521,7 @@
                                         </span>
                                     </div>
                                     <div class="relative">
-                                        <input type="number" id="per-plafond" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-emerald-500 text-sm font-semibold transition-all">
+                                        <input type="number" id="per-plafond" aria-label="Plafond de déduction disponible" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-emerald-500 text-sm font-semibold transition-all">
                                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">€</span>
                                     </div>
                                 </div>
@@ -586,11 +586,11 @@
                                         </span>
                                     </div>
                                     <div class="relative">
-                                        <input type="number" id="dons-66" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
+                                        <input type="number" id="dons-66" aria-label="Dons aux associations (66 %)" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
                                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">€</span>
                                     </div>
                                 </div>
-                                <input type="range" id="dons-66-slider" min="0" max="10000" step="50" value="0" class="w-full h-2 rounded-lg cursor-pointer">
+                                <input type="range" id="dons-66-slider" aria-label="Dons aux associations (66 %)" min="0" max="10000" step="50" value="0" class="w-full h-2 rounded-lg cursor-pointer">
                             </div>
 
                             <!-- Dons 75% -->
@@ -603,11 +603,11 @@
                                         </span>
                                     </div>
                                     <div class="relative">
-                                        <input type="number" id="dons-75" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
+                                        <input type="number" id="dons-75" aria-label="Dons aide aux personnes (75 %)" value="0" min="0" class="block w-28 text-right rounded-lg border-0 py-2 pl-3 pr-7 text-slate-900 ring-1 ring-slate-200 focus:ring-2 focus:ring-brand-500 text-sm font-semibold transition-all">
                                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">€</span>
                                     </div>
                                 </div>
-                                <input type="range" id="dons-75-slider" min="0" max="2000" step="50" value="0" class="w-full h-2 rounded-lg cursor-pointer">
+                                <input type="range" id="dons-75-slider" aria-label="Dons aide aux personnes (75 %)" min="0" max="2000" step="50" value="0" class="w-full h-2 rounded-lg cursor-pointer">
                                 <p class="text-xs text-slate-400 mt-1">75% jusqu'à 2 000 €, puis 66% au-delà</p>
                             </div>
 
@@ -1078,7 +1078,7 @@
             </div>
             <p class="text-sm text-slate-500 mb-4">Copiez ce lien pour partager votre simulation avec les mêmes paramètres :</p>
             <div class="flex gap-2">
-                <input type="text" id="share-url" readonly class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 bg-slate-50">
+                <input type="text" id="share-url" aria-label="Lien de partage" readonly class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 bg-slate-50">
                 <button id="copy-url" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 transition-colors">
                     Copier
                 </button>

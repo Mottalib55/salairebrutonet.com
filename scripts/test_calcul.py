@@ -89,6 +89,18 @@ if node:
     for (brut, statut, attendu), net in zip(CAS_2027, json.loads(sortie)):
         verifier(abs(net - attendu) < 0.005, f"js/brut-net.js 2027 : {brut} € {statut} → {net} (attendu {attendu})")
 
+# 2 ter. Net d'une prime (/prime-brut-en-net/) : mêmes montants que le tableau de la page sous le plafond ;
+# prime nulle → 0 ; le salaire ne change rien sous le plafond.
+if node:
+    cas_prime = [(1000, 2500, "non-cadre", 791.60), (500, 2500, "non-cadre", 395.80), (5000, 2500, "non-cadre", 3957.99),
+                 (1000, 1250, "non-cadre", 791.60), (1000, 2500, "cadre", 791.36), (0, 2500, "non-cadre", 0), (1000, 0, "non-cadre", 791.60)]
+    script_prime = ("const fs=require('fs');eval(fs.readFileSync(process.argv[1],'utf8')+';globalThis.f=calculerPrimeNette;');"
+                    "console.log(JSON.stringify(JSON.parse(process.argv[2]).map(c=>f(c[0],c[1],c[2]))));")
+    sortie = subprocess.run([node, "-e", script_prime, os.path.join(RACINE, "js", "brut-net.js"), json.dumps(cas_prime)],
+                            capture_output=True, text=True, check=True).stdout
+    for (prime, salaire, statut, attendu), net in zip(cas_prime, json.loads(sortie)):
+        verifier(abs(net - attendu) < 0.015, f"calculerPrimeNette : prime {prime} €, salaire {salaire} € {statut} → {net} (attendu {attendu})")
+
 # 3. Accueil : exemples cités = résultats du calculateur
 accueil = open(os.path.join(RACINE, "index.html"), encoding="utf-8").read()
 exemples = re.findall(r"<li><strong>(\d)[\u00a0\u202f ](\d{3})[\u00a0\u202f ]€ brut</strong>[\u00a0\u202f ]: environ (\d)[\u00a0\u202f ](\d{3})[\u00a0\u202f ]€ net</li>", accueil)

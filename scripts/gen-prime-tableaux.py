@@ -65,7 +65,7 @@ def tableau(titre, statut, taux_pas):
         )
     return (
         f'                <h3 class="text-lg font-semibold text-slate-900 mt-6">{titre} ({pct(taux * 100)} de cotisations, taux PAS {pct(taux_pas * 100)})</h3>\n'
-        '                <table class="w-full text-sm border-collapse mt-4">\n'
+        '                <div class="overflow-x-auto"><table class="w-full text-sm border-collapse mt-4">\n'
         '                    <thead><tr class="border-b-2 border-slate-300">\n'
         '                        <th class="py-2 text-left">Prime brute</th>\n'
         f'                        <th class="py-2 text-right">Cotisations ({pct(taux * 100)})</th>\n'
@@ -76,7 +76,7 @@ def tableau(titre, statut, taux_pas):
         '                    <tbody>\n'
         + "\n".join(lignes) + "\n"
         '                    </tbody>\n'
-        '                </table>\n'
+        '                </table></div>\n'
     )
 
 

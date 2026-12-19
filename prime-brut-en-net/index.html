@@ -200,21 +200,26 @@
             <div class="mx-auto max-w-3xl">
                 <h2 class="text-xl font-bold text-slate-900 mb-6 text-center">Calculateur rapide</h2>
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Salaire brut mensuel</label>
+                            <label for="widget-prime" class="block text-sm font-medium text-slate-700 mb-1">Prime brute</label>
+                            <input type="text" inputmode="decimal" id="widget-prime" value="1000"
+                                class="w-full rounded-lg border border-slate-200 px-3 py-2 text-lg font-bold text-slate-900 focus:border-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="widget-input" class="block text-sm font-medium text-slate-700 mb-1">Salaire brut mensuel (temps plein)</label>
                             <input type="text" inputmode="decimal" id="widget-input" value="2500"
                                 class="w-full rounded-lg border border-slate-200 px-3 py-2 text-lg font-bold text-slate-900 focus:border-brand-500 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Statut</label>
+                            <label for="widget-statut" class="block text-sm font-medium text-slate-700 mb-1">Statut</label>
                             <select id="widget-statut" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none">
                                 <option value="non-cadre" selected>Non-cadre</option>
                                 <option value="cadre" >Cadre</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Temps de travail</label>
+                            <label for="widget-temps" class="block text-sm font-medium text-slate-700 mb-1">Temps de travail</label>
                             <select id="widget-temps" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none">
                                 <option value="100" selected>100%</option>
                                 <option value="80">80%</option>
@@ -224,30 +229,37 @@
                         </div>
                     </div>
                     <div class="rounded-xl bg-brand-50 border border-brand-100 p-4 text-center" data-resultat aria-live="polite">
-                        <p class="text-sm text-brand-600 font-medium">Salaire net mensuel</p>
-                        <p class="text-3xl font-bold text-slate-900" id="result-net-widget">–</p>
+                        <p class="text-sm text-brand-600 font-medium">Net de la prime (avant impôt)</p>
+                        <p class="text-3xl font-bold text-slate-900" id="result-prime-widget">–</p>
+                        <p class="text-sm text-slate-600 mt-2">Salaire net mensuel hors prime : <strong id="result-net-widget">–</strong></p>
                     </div>
+                    <p class="text-xs text-slate-500 mt-3">La prime se saisit telle qu'elle est versée : le temps de travail ne la réduit pas. Le salaire se saisit pour un temps plein ; le temps de travail s'y applique.</p>
                 </div>
             </div>
         </section>
         <!-- §21 : le paragraphe qui tient seul une fois extrait de la page. -->
         <section class="bg-white py-8 px-4">
             <div class="mx-auto max-w-5xl">
-                <p class="bloc-citable text-slate-700 leading-relaxed">Une prime suit exactement le régime social du salaire : elle supporte les mêmes cotisations, environ 21 % du brut pour un non-cadre comme pour un cadre, sans abattement ni taux réduit. Sa particularité tient au prélèvement à la source, appliqué au taux du mois de versement, c'est-à-dire au taux marginal et non au taux moyen de l'année. Une prime de 2 000 € brut laisse donc environ 1 583 € de net avant impôt et près de 1 255 € après un prélèvement à 20 %. Trois dispositifs échappent partiellement à cette règle : l'intéressement et la participation, exonérés d'impôt s'ils sont placés cinq ans sur un plan d'épargne salariale, et la prime de partage de la valeur, qui relève d'un régime propre révisé chaque année.</p>
+                <p class="bloc-citable text-slate-700 leading-relaxed">Une prime suit exactement le régime social du salaire : elle supporte les mêmes cotisations, environ 21 % du brut pour un non-cadre comme pour un cadre, sans abattement ni taux réduit. Elle est prélevée à la source au même taux que le salaire : celui que l'administration fiscale a calculé pour le foyer d'après sa dernière déclaration de revenus. Seul le taux non personnalisé, calculé sur le salaire du mois, monte avec la prime. Une prime de 2 000 € brut laisse environ 1 583 € de net avant impôt et près de 1 255 € après un prélèvement à 20 %. Trois dispositifs échappent partiellement à cette règle : l'intéressement et la participation, exonérés d'impôt s'ils sont placés cinq ans sur un plan d'épargne salariale, et la prime de partage de la valeur, qui relève d'un régime propre révisé chaque année.</p>
             </div>
         </section>
-    <script src="/js/brut-net.js"></script>
+    <script src="/js/brut-net.js?v=20261219"></script>
     <script>
     (function() {
         const inp = document.getElementById('widget-input');
         const sel = document.getElementById('widget-statut');
         const tmp = document.getElementById('widget-temps');
         const res = document.getElementById('result-net-widget');
+        const pri = document.getElementById('widget-prime');
+        const resPrime = document.getElementById('result-prime-widget');
+        // « 2 500 » et « 2500,50 » sont acceptés ; vide, texte ou négatif valent 0.
+        function nombre(el) { return Math.max(0, parseFloat(el.value.replace(/\s/g, '').replace(',', '.')) || 0); }
         function calc() {
-            const v = parseFloat(inp.value) || 0;
-            const r = calculerBrutVersNet(v, sel.value, parseInt(tmp.value)/100);
-            res.textContent = formatMoney(r.netAvantImpot);
+            const salaire = nombre(inp) * parseInt(tmp.value) / 100;
+            res.textContent = formatMoney(calculerBrutVersNet(salaire, sel.value, 1).netAvantImpot);
+            resPrime.textContent = formatMoneyPrecis(calculerPrimeNette(nombre(pri), salaire, sel.value));
         }
+        pri.addEventListener('input', calc);
         inp.addEventListener('input', calc);
         sel.addEventListener('change', calc);
         tmp.addEventListener('change', calc);
@@ -406,7 +418,7 @@
 
                 <h3 class="text-lg font-semibold text-slate-900 mt-6">1. Prime classique (prime d'objectifs, performance, etc.)</h3>
                 <p><strong>Traitement</strong> : soumise à cotisations sociales (environ 21 %) + impôt sur le revenu via le prélèvement à la source.</p>
-                <p><strong>Exemple</strong> : Prime de 1 000 € brut (non-cadre) → 1 000 - 208 (cotisations) = 792 € net avant impôt → 792 - 62 (7,5% PAS sur 820 € net imposable) = ~730 € net après impôt.</p>
+                <p><strong>Exemple</strong> : Prime de 1 000 € brut (non-cadre) → 1 000 - 208 (cotisations) = 792 € net avant impôt → 792 - 41 (5 % PAS sur 820 € net imposable) = ~751 € net après impôt.</p>
 
                 <h3 class="text-lg font-semibold text-slate-900 mt-6">2. Prime de Partage de la Valeur (PPV)</h3>
                 <p>Créée en 2022 et pérennisée, la <strong>PPV</strong> (anciennement "PEPA") est exonérée de cotisations sociales ET d'impôt sur le revenu dans certaines limites :</p>
@@ -437,7 +449,7 @@
                 <p>Voici des exemples concrets pour différents montants de primes classiques (soumises à cotisations pleines), calculés avec les taux 2026 de notre simulateur pour une rémunération annuelle restant sous le plafond de la Sécurité sociale (48 060 €). L'impôt est appliqué au net imposable de la prime, à un taux de prélèvement illustratif :</p>
 
                 <h3 class="text-lg font-semibold text-slate-900 mt-6">Non-cadre (20,84 % de cotisations, taux PAS 5 %)</h3>
-                <table class="w-full text-sm border-collapse mt-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm border-collapse mt-4">
                     <thead><tr class="border-b-2 border-slate-300">
                         <th class="py-2 text-left">Prime brute</th>
                         <th class="py-2 text-right">Cotisations (20,84 %)</th>
@@ -451,10 +463,10 @@
                         <tr class="border-b border-slate-100"><td class="py-2">2 000 €</td><td class="py-2 text-right">-416,81 €</td><td class="py-2 text-right">1 583,19 €</td><td class="py-2 text-right">-82,01 €</td><td class="py-2 text-right">1 501,18 €</td></tr>
                         <tr><td class="py-2">5 000 €</td><td class="py-2 text-right">-1 042,01 €</td><td class="py-2 text-right">3 957,99 €</td><td class="py-2 text-right">-205,02 €</td><td class="py-2 text-right">3 752,97 €</td></tr>
                     </tbody>
-                </table>
+                </table></div>
 
                 <h3 class="text-lg font-semibold text-slate-900 mt-6">Cadre (20,86 % de cotisations, taux PAS 7,5 %)</h3>
-                <table class="w-full text-sm border-collapse mt-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm border-collapse mt-4">
                     <thead><tr class="border-b-2 border-slate-300">
                         <th class="py-2 text-left">Prime brute</th>
                         <th class="py-2 text-right">Cotisations (20,86 %)</th>
@@ -468,13 +480,14 @@
                         <tr class="border-b border-slate-100"><td class="py-2">2 000 €</td><td class="py-2 text-right">-417,29 €</td><td class="py-2 text-right">1 582,71 €</td><td class="py-2 text-right">-122,98 €</td><td class="py-2 text-right">1 459,73 €</td></tr>
                         <tr><td class="py-2">5 000 €</td><td class="py-2 text-right">-1 043,21 €</td><td class="py-2 text-right">3 956,79 €</td><td class="py-2 text-right">-307,44 €</td><td class="py-2 text-right">3 649,35 €</td></tr>
                     </tbody>
-                </table>
+                </table></div>
                 <!-- prime-tableaux:fin -->
 
                 <h2 class="text-xl font-semibold text-slate-900 mt-8">Impact sur le prélèvement à la source</h2>
-                <p>Attention : une prime importante peut <strong>augmenter temporairement votre taux de prélèvement à la source</strong> le mois où elle est versée. Pourquoi ? Parce que l'administration fiscale calcule votre taux en fonction du revenu du mois précédent.</p>
-                <p><strong>Exemple</strong> : Vous gagnez habituellement 2 500 € net imposable. En décembre, vous touchez une prime de 3 000 € brut (2 460 € net imposable). Votre net imposable total pour décembre sera de 4 960 €. Si le système calcule un taux basé sur ce revenu "annualisé" (4 960 × 12 = 59 520 €), votre taux peut bondir de 7,5% à 12-15% le mois suivant.</p>
-                <p><strong>Régularisation</strong> : Pas de panique, ce trop-prélevé sera régularisé en septembre de l'année suivante lors de votre déclaration de revenus. Mais cela peut créer un coup dur de trésorerie.</p>
+                <p>Une prime <strong>ne change pas votre taux personnalisé de prélèvement à la source</strong> : ce taux est calculé par l'administration fiscale pour votre foyer, à partir de votre dernière déclaration de revenus, puis actualisé en septembre. Le mois de la prime, l'impôt prélevé augmente simplement parce que le même taux s'applique à un net imposable plus élevé.</p>
+                <p><strong>Exemple</strong> : Vous gagnez habituellement 2 500 € net imposable, prélevés à 7,5 %, soit 187,50 €. En décembre, vous touchez une prime de 3 000 € brut (2 460 € net imposable). Votre net imposable de décembre est de 4 960 € et le prélèvement de 372 €, toujours à 7,5 %.</p>
+                <p><strong>Exception</strong> : si vous avez choisi le taux non personnalisé, il est calculé chaque mois sur le seul salaire du mois. Il monte donc le mois où la prime est versée.</p>
+                <p><strong>Régularisation</strong> : le prélèvement à la source est une avance. L'impôt définitif est calculé l'année suivante, après la déclaration de revenus.</p>
 
                 <h2 class="text-xl font-semibold text-slate-900 mt-8">Optimisation fiscale des primes</h2>
 
@@ -521,7 +534,7 @@
         <section class="bg-white border-t border-slate-200 py-12 px-4">
             <div class="mx-auto max-w-5xl prose prose-slate">
                 <h2>Pourquoi une prime rapporte moins qu'attendu</h2>
-                <p>Une prime versée en une fois supporte les mêmes cotisations qu'un salaire, environ 21 % du brut pour un non-cadre comme pour un cadre, mais elle est prélevée à la source au taux applicable au mois de versement, c'est-à-dire au taux marginal et non au taux moyen de l'année. Une prime de 2 000 € brut laisse ainsi environ 1 583 € de net avant impôt, et près de 1 255 € après un prélèvement à 20 %. L'écart avec l'attente tient presque toujours à cette double ponction, la seconde étant provisoire : le décompte annuel régularise l'impôt, pas les cotisations.</p>
+                <p>Une prime versée en une fois supporte les mêmes cotisations qu'un salaire, environ 21 % du brut pour un non-cadre comme pour un cadre, et elle est prélevée à la source au taux habituel du salarié, celui que l'administration fiscale a calculé pour le foyer d'après sa dernière déclaration de revenus (seul le taux non personnalisé, calculé sur le salaire du mois, monte avec la prime). Une prime de 2 000 € brut laisse ainsi environ 1 583 € de net avant impôt, et près de 1 255 € après un prélèvement à 20 %. L'écart avec l'attente tient presque toujours à cette double ponction, la seconde étant provisoire : le décompte annuel régularise l'impôt, pas les cotisations.</p>
                 <p>Trois primes échappent partiellement à cette règle. L'intéressement et la participation sont exonérés d'impôt sur le revenu s'ils sont placés cinq ans sur un plan d'épargne salariale, ne supportant alors que 9,7 % de prélèvements sociaux. La prime de partage de la valeur suit un régime propre, révisé régulièrement par la loi de finances. Les primes de transport et les titres-restaurant sont exonérés dans la limite de plafonds annuels fixés par décret. Pour toutes les autres, treizième mois, prime d'objectif, prime exceptionnelle, le traitement est celui du salaire.</p>
                             <p>Une dernière précision sur le calendrier : une prime versée en décembre est imposée sur l'année en cours, une prime versée en janvier sur l'année suivante. Lorsque les revenus varient fortement d'une année à l'autre, décaler le versement de quelques semaines peut changer la tranche marginale applicable, et donc le net conservé. C'est une discussion à avoir avec l'employeur avant l'établissement du bulletin, pas après.</p>
 </div>
