@@ -232,8 +232,30 @@
                         <p class="text-sm text-brand-600 font-medium">Net de la prime (avant impôt)</p>
                         <p class="text-3xl font-bold text-slate-900" id="result-prime-widget">–</p>
                         <p class="text-sm text-slate-600 mt-2">Salaire net mensuel hors prime : <strong id="result-net-widget">–</strong></p>
+                        <p class="text-sm text-slate-600 mt-2" id="result-apres-impot"></p>
                     </div>
                     <p class="text-xs text-slate-500 mt-3">La prime se saisit telle qu'elle est versée : le temps de travail ne la réduit pas. Le salaire se saisit pour un temps plein ; le temps de travail s'y applique.</p>
+                    <p class="text-xs text-slate-500 mt-3" id="note-prorata"></p>
+                    <div class="mt-4">
+                        <label for="widget-pas" class="block text-sm font-medium text-slate-700 mb-1">Taux de prélèvement à la source, en % (facultatif)</label>
+                        <input type="text" inputmode="decimal" id="widget-pas" placeholder="7,5" autocomplete="off" aria-describedby="widget-pas-aide"
+                            class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-none">
+                        <p class="text-xs text-slate-500 mt-3" id="widget-pas-aide">Le taux figure sur votre bulletin de paie. Sans taux, le calcul s'arrête au net avant impôt.</p>
+                    </div>
+                    <details class="mt-4" id="fiche-prime">
+                        <summary class="text-sm font-medium text-slate-700 cursor-pointer">Bulletin du mois : sans la prime, avec la prime</summary>
+                        <div class="overflow-x-auto" role="region" aria-label="Bulletin du mois sans la prime et avec la prime" tabindex="0"><table class="w-full text-sm border-collapse mt-4">
+                            <thead><tr class="border-b-2 border-slate-300">
+                                <th class="py-2 text-left">Ligne du bulletin</th>
+                                <th class="py-2 text-right">Sans la prime</th>
+                                <th class="py-2 text-right">Avec la prime</th>
+                                <th class="py-2 text-right">Écart</th>
+                            </tr></thead>
+                            <tbody id="fiche-prime-lignes"></tbody>
+                        </table></div>
+                        <p class="text-xs text-slate-500 mt-3">L'écart est la différence des deux colonnes, ligne par ligne. Pour retrouver ces lignes sur votre bulletin : <a href="/lire-fiche-de-paie/" class="text-brand-600 hover:text-brand-700">lire une fiche de paie</a>. Exemple d'une prime annuelle : <a href="/13eme-mois-brut-net/" class="text-brand-600 hover:text-brand-700">le 13e mois du brut au net</a>.</p>
+                    </details>
+                    <p class="text-xs text-slate-500 mt-3"><strong>Estimation, et ses hypothèses.</strong> Prime ordinaire (objectifs, performance, fin d'année, 13e mois), soumise aux mêmes cotisations que le salaire : régime général, taux 2026 publiés par <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2302" class="text-brand-600 hover:text-brand-700" rel="noopener">service-public.gouv.fr</a>, détaillés dans <a href="/cotisations-sociales-salariales/" class="text-brand-600 hover:text-brand-700">les cotisations salariales</a>. Le plafond de la Sécurité sociale est régularisé sur l'année : la prime est lissée sur douze mois. Mutuelle et prévoyance d'entreprise ne sont pas comptées. Contrôle du 20 décembre 2026 avec le <a href="https://mon-entreprise.urssaf.fr/simulateurs/salaire-brut-net" class="text-brand-600 hover:text-brand-700" rel="noopener">simulateur de l'Urssaf</a>, pour 1 000 € de prime ajoutés à 2 500 € de salaire : 791,60 € pour un non-cadre, comme ici ; 789,90 € pour un cadre contre 791,36 € ici, l'Urssaf comptant la CSG et la CRDS dues sur la prévoyance des cadres payée par l'employeur. Cas non couverts : <a href="#prime-de-partage-de-la-valeur" class="text-brand-600 hover:text-brand-700">prime de partage de la valeur</a>, intéressement et participation (régimes propres, décrits plus bas), heures supplémentaires, apprentis, fonction publique, régime local d'Alsace-Moselle. Le prélèvement à la source est calculé sur le net imposable, au taux que vous saisissez ; les exonérations d'impôt ne sont pas simulées.</p>
                 </div>
             </div>
         </section>
@@ -243,7 +265,7 @@
                 <p class="bloc-citable text-slate-700 leading-relaxed">Une prime suit exactement le régime social du salaire : elle supporte les mêmes cotisations, environ 21 % du brut pour un non-cadre comme pour un cadre, sans abattement ni taux réduit. Elle est prélevée à la source au même taux que le salaire : celui que l'administration fiscale a calculé pour le foyer d'après sa dernière déclaration de revenus. Seul le taux non personnalisé, calculé sur le salaire du mois, monte avec la prime. Une prime de 2 000 € brut laisse environ 1 583 € de net avant impôt et près de 1 255 € après un prélèvement à 20 %. Trois dispositifs échappent partiellement à cette règle : l'intéressement et la participation, exonérés d'impôt s'ils sont placés cinq ans sur un plan d'épargne salariale, et la prime de partage de la valeur, qui relève d'un régime propre révisé chaque année.</p>
             </div>
         </section>
-    <script src="/js/brut-net.js?v=20261219"></script>
+    <script src="/js/brut-net.js?v=20261220"></script>
     <script>
     (function() {
         const inp = document.getElementById('widget-input');
@@ -254,15 +276,68 @@
         const resPrime = document.getElementById('result-prime-widget');
         // « 2 500 » et « 2500,50 » sont acceptés ; vide, texte ou négatif valent 0.
         function nombre(el) { return Math.max(0, parseFloat(el.value.replace(/\s/g, '').replace(',', '.')) || 0); }
-        function calc() {
-            const salaire = nombre(inp) * parseInt(tmp.value) / 100;
-            res.textContent = formatMoney(calculerBrutVersNet(salaire, sel.value, 1).netAvantImpot);
-            resPrime.textContent = formatMoneyPrecis(calculerPrimeNette(nombre(pri), salaire, sel.value));
+        const pas = document.getElementById('widget-pas');
+        const apres = document.getElementById('result-apres-impot');
+        const prorata = document.getElementById('note-prorata');
+        const lignes = document.getElementById('fiche-prime-lignes');
+        const fiche = document.getElementById('fiche-prime');
+        // Taux saisi entre 0 et 100, sinon aucun taux : rien n'est supposé.
+        function taux() {
+            const t = parseFloat(pas.value.replace(/\s|%/g, '').replace(',', '.'));
+            return pas.value.trim() !== '' && t >= 0 && t <= 100 ? t / 100 : null;
         }
-        pri.addEventListener('input', calc);
-        inp.addEventListener('input', calc);
-        sel.addEventListener('change', calc);
-        tmp.addEventListener('change', calc);
+        function ligne(nom, f, cle, signe) {
+            const tr = document.createElement('tr');
+            tr.className = 'border-b border-slate-100';
+            [nom, f.sans[cle], f.avec[cle], f.ecart[cle]].forEach(function (v, i) {
+                const td = document.createElement(i ? 'td' : 'th');
+                td.className = i ? 'py-2 pl-3 text-right' : 'py-2 text-left font-medium';
+                if (i) td.style.whiteSpace = 'nowrap'; // le tableau défile dans son cadre plutôt que de couper les montants
+                if (!i) td.scope = 'row';
+                td.textContent = i ? (signe && v ? '-' : '') + formatMoneyPrecis(v) : v;
+                tr.appendChild(td);
+            });
+            lignes.appendChild(tr);
+        }
+        function calc() {
+            const quotite = parseInt(tmp.value) / 100;
+            const salaire = nombre(inp) * quotite;
+            const prime = nombre(pri);
+            const t = taux();
+            const f = calculerFichePrime(prime, salaire, sel.value, t);
+            res.textContent = formatMoney(calculerBrutVersNet(salaire, sel.value, 1).netAvantImpot);
+            resPrime.textContent = formatMoneyPrecis(f.ecart.net);
+            apres.textContent = t === null ? '' : 'Après prélèvement à la source : ' + formatMoneyPrecis(f.ecart.netApresImpot) + ' de plus sur le mois.';
+            prorata.textContent = quotite < 1 && prime > 0
+                ? 'Si le montant saisi est une prime de temps plein que votre employeur réduit au prorata, vous toucherez ' + formatMoneyPrecis(prime * quotite) + ' brut, soit ' + formatMoneyPrecis(calculerFichePrime(prime * quotite, salaire, sel.value, null).ecart.net) + ' net avant impôt. Si la prime saisie est déjà réduite, le résultat ci-dessus est le bon.'
+                : '';
+            lignes.textContent = '';
+            ligne('Brut', f, 'brut');
+            ligne('Cotisations salariales', f, 'cotisations', true);
+            ligne('Net avant impôt', f, 'net');
+            if (t !== null) {
+                ligne('Prélèvement à la source', f, 'impot', true);
+                ligne('Net après impôt', f, 'netApresImpot');
+            }
+        }
+        // Mesure : au plus une fois par session, après une action du visiteur, sans aucune valeur saisie.
+        function unefois(nom) {
+            try { if (sessionStorage.getItem('mesure:' + nom)) return; sessionStorage.setItem('mesure:' + nom, '1'); } catch (e) { if (unefois[nom]) return; unefois[nom] = true; }
+            if (typeof gtag === 'function') gtag('event', nom);
+        }
+        let minuterie;
+        function action(e) {
+            calc();
+            clearTimeout(minuterie);
+            // Écart de net affiché et resté 1,5 s à l'écran après une vraie saisie, prime non nulle.
+            if (e.isTrusted && nombre(pri) > 0) minuterie = setTimeout(function () { unefois('ecart_net_visualise'); }, 1500);
+        }
+        pri.addEventListener('input', action);
+        inp.addEventListener('input', action);
+        pas.addEventListener('input', action);
+        sel.addEventListener('change', action);
+        tmp.addEventListener('change', action);
+        fiche.querySelector('summary').addEventListener('click', function (e) { if (e.isTrusted && !fiche.open) unefois('fiche_prime_ouverte'); });
         calc();
     })();
     </script>        <section class="py-12 px-4">
@@ -420,7 +495,7 @@
                 <p><strong>Traitement</strong> : soumise à cotisations sociales (environ 21 %) + impôt sur le revenu via le prélèvement à la source.</p>
                 <p><strong>Exemple</strong> : Prime de 1 000 € brut (non-cadre) → 1 000 - 208 (cotisations) = 792 € net avant impôt → 792 - 41 (5 % PAS sur 820 € net imposable) = ~751 € net après impôt.</p>
 
-                <h3 class="text-lg font-semibold text-slate-900 mt-6">2. Prime de Partage de la Valeur (PPV)</h3>
+                <h3 id="prime-de-partage-de-la-valeur" class="text-lg font-semibold text-slate-900 mt-6">2. Prime de Partage de la Valeur (PPV)</h3>
                 <p>Créée en 2022 et pérennisée, la <strong>PPV</strong> (anciennement "PEPA") est exonérée de cotisations sociales ET d'impôt sur le revenu dans certaines limites :</p>
                 <ul class="space-y-2">
                     <li><strong>Plafond standard</strong> : 3 000 € par an et par bénéficiaire</li>
@@ -449,7 +524,7 @@
                 <p>Voici des exemples concrets pour différents montants de primes classiques (soumises à cotisations pleines), calculés avec les taux 2026 de notre simulateur pour une rémunération annuelle restant sous le plafond de la Sécurité sociale (48 060 €). L'impôt est appliqué au net imposable de la prime, à un taux de prélèvement illustratif :</p>
 
                 <h3 class="text-lg font-semibold text-slate-900 mt-6">Non-cadre (20,84 % de cotisations, taux PAS 5 %)</h3>
-                <div class="overflow-x-auto"><table class="w-full text-sm border-collapse mt-4">
+                <div class="overflow-x-auto" role="region" aria-label="Exemples de primes, non-cadre" tabindex="0"><table class="w-full text-sm border-collapse mt-4">
                     <thead><tr class="border-b-2 border-slate-300">
                         <th class="py-2 text-left">Prime brute</th>
                         <th class="py-2 text-right">Cotisations (20,84 %)</th>
@@ -466,7 +541,7 @@
                 </table></div>
 
                 <h3 class="text-lg font-semibold text-slate-900 mt-6">Cadre (20,86 % de cotisations, taux PAS 7,5 %)</h3>
-                <div class="overflow-x-auto"><table class="w-full text-sm border-collapse mt-4">
+                <div class="overflow-x-auto" role="region" aria-label="Exemples de primes, cadre" tabindex="0"><table class="w-full text-sm border-collapse mt-4">
                     <thead><tr class="border-b-2 border-slate-300">
                         <th class="py-2 text-left">Prime brute</th>
                         <th class="py-2 text-right">Cotisations (20,86 %)</th>

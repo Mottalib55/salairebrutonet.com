@@ -101,6 +101,49 @@ if node:
     for (prime, salaire, statut, attendu), net in zip(cas_prime, json.loads(sortie)):
         verifier(abs(net - attendu) < 0.015, f"calculerPrimeNette : prime {prime} €, salaire {salaire} € {statut} → {net} (attendu {attendu})")
 
+# 2 quater. Bulletin sans et avec la prime (calculerFichePrime) : l'écart est la différence des deux bulletins,
+# prime nulle → écart nul, taux de prélèvement nul puis non nul, changement de statut, mi-temps.
+# Repère Urssaf (mon-entreprise.urssaf.fr, relevé le 2026-12-20, mutuelle par défaut des deux côtés) :
+# non-cadre 2 500 € → 3 500 € : 2 748,65 − 1 957,05 = 791,60 € ; cadre : 2 742,72 − 1 952,82 = 789,90 €
+# (l'Urssaf ajoute la CSG-CRDS sur la prévoyance cadre patronale, que ce moteur ne compte pas).
+if node:
+    cas_fiche = [(1000, 2500, "non-cadre", None), (1000, 2500, "non-cadre", 0), (1000, 2500, "non-cadre", 0.075),
+                 (1000, 2500, "cadre", 0.075), (0, 2500, "non-cadre", 0.075), (1000, 1250, "non-cadre", 0.075),
+                 (500, 1250, "non-cadre", None), (1000, 10000, "cadre", 0.2), (333.33, 2777.77, "cadre", 0.113)]
+    script_fiche = ("const fs=require('fs');eval(fs.readFileSync(process.argv[1],'utf8')+';globalThis.f=calculerFichePrime;globalThis.p=calculerPrimeNette;');"
+                    "console.log(JSON.stringify(JSON.parse(process.argv[2]).map(c=>[f(c[0],c[1],c[2],c[3]),p(c[0],c[1],c[2])])));")
+    sortie = subprocess.run([node, "-e", script_fiche, os.path.join(RACINE, "js", "brut-net.js"), json.dumps(cas_fiche)],
+                            capture_output=True, text=True, check=True).stdout
+    fiches = json.loads(sortie)
+    for (prime, salaire, statut, taux), (f, net_prime) in zip(cas_fiche, fiches):
+        nom = f"calculerFichePrime({prime}, {salaire}, {statut}, {taux})"
+        for cle, v in f["ecart"].items():
+            if v is None:
+                verifier(taux is None and cle in ("impot", "netApresImpot"), f"{nom} : {cle} vide alors qu'un taux est donné")
+                continue
+            verifier(abs(f["avec"][cle] - f["sans"][cle] - v) < 0.005, f"{nom} : écart {cle} {v} ≠ avec − sans")
+        verifier(abs(f["ecart"]["net"] - net_prime) < 0.0101, f"{nom} : écart de net {f['ecart']['net']} ≠ calculerPrimeNette {net_prime}")
+        for col in ("sans", "avec", "ecart"):
+            verifier(abs(f[col]["brut"] - f[col]["cotisations"] - f[col]["net"]) < 0.005, f"{nom} : {col}, brut − cotisations ≠ net")
+        verifier(abs(f["ecart"]["brut"] - prime) < 0.005, f"{nom} : écart de brut ≠ prime")
+        if prime == 0:
+            verifier(all(v in (0, None) for v in f["ecart"].values()), f"{nom} : prime nulle, écart non nul")
+        if taux == 0:
+            verifier(f["ecart"]["netApresImpot"] == f["ecart"]["net"], f"{nom} : taux nul, net après impôt ≠ net")
+    verifier(fiches[0][0]["ecart"]["net"] == 791.60, "fiche : 1 000 € non-cadre → 791,60 € (tableau de la page et Urssaf)")
+    verifier(fiches[2][0]["ecart"]["netApresImpot"] == 730.09, f"fiche : 1 000 € à 7,5 % → {fiches[2][0]['ecart']['netApresImpot']} (attendu 730,09 = 791,60 − 820,09 × 7,5 %)")
+    verifier(fiches[3][0]["ecart"]["net"] == 791.36, "fiche : changement de statut, cadre → 791,36 €")
+    verifier(fiches[5][0]["ecart"]["net"] == 791.60, "fiche : salaire à mi-temps, la prime n'est pas proratisée")
+    verifier(fiches[6][0]["ecart"]["net"] == 395.80, "fiche : prime déjà réduite de moitié → 395,80 €")
+    # Mêmes montants que les deux tableaux de la page (calcul.py arrondit aussi la cotisation, puis soustrait)
+    page_prime = open(os.path.join(RACINE, "prime-brut-en-net", "index.html"), encoding="utf-8").read().replace("\u00a0", " ").replace("\u202f", " ")
+    tableau = json.loads(subprocess.run([node, "-e", script_fiche, os.path.join(RACINE, "js", "brut-net.js"),
+                                         json.dumps([(p, 2500, s, None) for s in ("non-cadre", "cadre") for p in (500, 1000, 2000, 5000)])],
+                                        capture_output=True, text=True, check=True).stdout)
+    for (f, _) in tableau:
+        net = f"{f['ecart']['net']:,.2f}".replace(",", " ").replace(".", ",") + " €"
+        verifier(f">{net}</td>" in page_prime, f"fiche : {net} absent des tableaux de la page")
+
 # 3. Accueil : exemples cités = résultats du calculateur
 accueil = open(os.path.join(RACINE, "index.html"), encoding="utf-8").read()
 exemples = re.findall(r"<li><strong>(\d)[\u00a0\u202f ](\d{3})[\u00a0\u202f ]€ brut</strong>[\u00a0\u202f ]: environ (\d)[\u00a0\u202f ](\d{3})[\u00a0\u202f ]€ net</li>", accueil)

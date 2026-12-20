@@ -161,6 +161,33 @@ function calculerPrimeNette(primeBrute, salaireBrutMensuel, statut, options) {
 var net = function (b) { return b - calculerCotisationsSalariales(b, statut, options).total; };
 return Math.round((net(salaireBrutMensuel + primeBrute / 12) - net(salaireBrutMensuel)) * 12 * 100) / 100;
 }
+// Bulletin du mois de versement, sans puis avec la prime, et leur écart ligne à ligne.
+// Même hypothèse que calculerPrimeNette (prime lissée sur 12 mois). tauxPas : 0,075 pour 7,5 %, ou null.
+// Comme sur un bulletin, les cotisations sont arrondies au centime et le net est le brut moins les
+// cotisations ; « avec » = « sans » + « écart » : l'écart affiché est exactement la différence des deux bulletins.
+function calculerFichePrime(primeBrute, salaireBrutMensuel, statut, tauxPas) {
+var c2 = function (x) { return Math.round(x * 100 + 1e-7) / 100; }; // demi-centime arrondi vers le haut, malgré les flottants
+var ligne = function (b) {
+var c = calculerCotisationsSalariales(b, statut);
+return { brut: b, cotisations: c.total, net: b - c.total,
+imposable: b - c.total + c.detail.csgNonDeductible.montant + c.detail.crds.montant };
+};
+var base = ligne(salaireBrutMensuel), lisse = ligne(salaireBrutMensuel + primeBrute / 12);
+var sans = {}, avec = {}, ecart = {};
+['brut', 'cotisations', 'imposable'].forEach(function (k) {
+sans[k] = c2(base[k]);
+ecart[k] = c2((lisse[k] - base[k]) * 12);
+});
+sans.net = c2(sans.brut - sans.cotisations);
+ecart.net = c2(ecart.brut - ecart.cotisations);
+var avecPas = typeof tauxPas === 'number' && isFinite(tauxPas);
+sans.impot = avecPas ? c2(sans.imposable * tauxPas) : null;
+ecart.impot = avecPas ? c2(ecart.imposable * tauxPas) : null;
+sans.netApresImpot = avecPas ? c2(sans.net - sans.impot) : null;
+ecart.netApresImpot = avecPas ? c2(ecart.net - ecart.impot) : null;
+Object.keys(sans).forEach(function (k) { avec[k] = sans[k] === null ? null : c2(sans[k] + ecart[k]); });
+return { sans: sans, avec: avec, ecart: ecart };
+}
 function calculerNetVersBrut(netMensuelCible, statut, tempsTravail, options) {
 statut = statut || 'non-cadre';
 tempsTravail = tempsTravail != null ? tempsTravail : 1;
