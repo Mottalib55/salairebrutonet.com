@@ -22,7 +22,7 @@ RELEVE = "27 octobre 2026"
 # Cumul emploi-retraite : service-public.gouv.fr F13243 (vérifié le 1er janvier 2026)
 CUMUL_PLAFOND_160 = 2916.85      # 160 % du Smic sur 1 820 h, montant publié par service-public
 CUMUL_NOUVELLE_PENSION_MAX = 2403  # € brut par an (5 % du PSS 2026)
-CUMUL_2027_SEUIL = 7000          # € brut par an, annoncé (A18914, 22 mai 2026), décret non publié
+CUMUL_2027_SEUIL = 7000          # € brut par année civile, décrets n° 2026-1016 et 2026-1017 du 2 novembre 2026 (A18914, mise à jour du 10 novembre 2026, lu le 2026-12-23)
 # Retraite de base : service-public.gouv.fr F21552 (vérifié le 1er septembre 2026), F14043
 GENERATIONS = [  # (libellé, âge légal en années, trimestres requis)
     ("1958 à 1960", 62, 167),
@@ -40,7 +40,8 @@ MIN_CONTRIBUTIF = 903.94          # € brut par mois, tous trimestres cotisés
 MIN_CONTRIBUTIF_BASE = 756.29
 MIN_CONTRIBUTIF_PLAFOND = 1410.89
 PENSION_MAX = PSS_MENSUEL * 0.5   # 2 002,50 € brut par mois
-POINT_AGIRC_ARRCO = 1.4386        # valeur de service du 1er novembre 2025 au 31 octobre 2026
+POINT_AGIRC_ARRCO = 1.4587        # valeur de service, service-public.gouv.fr F15396 (vérifié le 1er novembre 2026, lu le 2026-12-23)
+POINT_AGIRC_ARRCO_TXT = f"{POINT_AGIRC_ARRCO:.4f}".replace(".", ",")  # 4 décimales, comme la source
 # Prime d'activité : décret n° 2026-222 du 30 mars 2026, service-public.gouv.fr F2882 (vérifié le 1er décembre 2026, relu le 2026-12-10)
 PA_MF = {("seul", 0): 638.28, ("seul", 1): 957.42, ("seul", 2): 1148.90,
          ("couple", 0): 957.42, ("couple", 1): 1148.90, ("couple", 2): 1340.39}
@@ -204,8 +205,8 @@ def page_cumul():
 <h2>Reprendre chez son dernier employeur</h2>
 <p>Chez un nouvel employeur, l'activité peut reprendre dès le lendemain du départ. Chez le dernier employeur, il faut attendre au moins six mois après la date d'effet de la retraite, faute de quoi la pension est suspendue. Le délai ne s'applique pas en cumul intégral pour certaines activités librement cumulables (activités artistiques, consultations ponctuelles, mandats électifs).</p>
 <h2>Ce qui change au 1er janvier 2027</h2>
-<p>La loi de financement de la Sécurité sociale pour 2026 (article 102) remplace ce système pour les personnes dont la retraite prend effet à partir du 1er janvier 2027. La distinction entre cumul intégral et plafonné disparaît, seul l'âge compte : avant l'âge légal, tout revenu d'activité est déduit de la pension dès le premier euro ; entre l'âge légal et 67 ans, le cumul est libre jusqu'à un seuil annoncé de {e(CUMUL_2027_SEUIL)} brut par an, puis la pension est réduite de la moitié du dépassement ; à partir de 67 ans, le cumul est intégral et ouvre de nouveaux droits.</p>
-<p>Avec le salaire de l'exemple ({e(ex_act)} brut par mois, soit {e(ex_act * 12)} par an), un retraité de 65 ans parti en 2027 verrait sa pension réduite d'environ {e2(reduc_2027)} par mois. Le décret qui doit fixer le seuil de 7 000 € n'était pas publié au 22 mai 2026, date de l'annonce de service-public.gouv.fr : ce montant reste donc indicatif. Les retraités partis avant 2027 gardent les règles actuelles.</p>
+<p>La loi de financement de la Sécurité sociale pour 2026 (article 102) remplace ce système pour les personnes dont la retraite prend effet à partir du 1er janvier 2027. La distinction entre cumul intégral et plafonné disparaît, seul l'âge compte : avant l'âge légal, tout revenu d'activité est déduit de la pension dès le premier euro ; entre l'âge légal et 67 ans, le cumul est libre jusqu'à un seuil de {e(CUMUL_2027_SEUIL)} brut par année civile, puis la pension est réduite de la moitié du dépassement ; à partir de 67 ans, le cumul est intégral et ouvre de nouveaux droits.</p>
+<p>Avec le salaire de l'exemple ({e(ex_act)} brut par mois, soit {e(ex_act * 12)} par an), un retraité de 65 ans parti en 2027 verrait sa pension réduite d'environ {e2(reduc_2027)} par mois. Le seuil de 7 000 € est fixé par les décrets n° 2026-1016 et 2026-1017 du 2 novembre 2026, parus au Journal officiel du 3 novembre ; il sera revalorisé chaque 1er janvier comme le plafond de la Sécurité sociale, et les revenus de remplacement comptent avec les revenus d'activité. Les retraités partis avant 2027 gardent les règles actuelles.</p>
 <p>Pour estimer la pension elle-même, voir notre page sur le <a href="/calcul-retraite/">calcul de la retraite de base</a> ; pour réduire son activité avant de partir, la <a href="/retraite-progressive/">retraite progressive</a>.</p>
 """
     js = f"""
@@ -247,9 +248,9 @@ def page_cumul():
             ("Le cumul emploi-retraite permet-il d'augmenter sa retraite ?",
              f"En cumul intégral, oui, depuis la réforme de 2023 : les cotisations versées pendant la reprise ouvrent une seconde pension de base, calculée sans décote ni majoration et plafonnée à {e(CUMUL_NOUVELLE_PENSION_MAX)} brut par an en 2026, accordée une seule fois par caisse. L'activité peut aussi rapporter des points Agirc-Arrco. En cumul plafonné, les cotisations restent dues mais n'ouvrent aucun droit nouveau."),
             ("Que change la loi de financement pour 2026 au cumul emploi-retraite ?",
-             f"Pour les retraites prenant effet à partir du 1er janvier 2027, la distinction entre cumul intégral et plafonné disparaît. Avant l'âge légal, le revenu d'activité est déduit de la pension dès le premier euro. Entre l'âge légal et 67 ans, le cumul est libre jusqu'à un seuil annoncé de {e(CUMUL_2027_SEUIL)} brut par an, puis la pension baisse de la moitié du dépassement. Après 67 ans, il est intégral."),
+             f"Pour les retraites prenant effet à partir du 1er janvier 2027, la distinction entre cumul intégral et plafonné disparaît. Avant l'âge légal, le revenu d'activité est déduit de la pension dès le premier euro. Entre l'âge légal et 67 ans, le cumul est libre jusqu'à un seuil de {e(CUMUL_2027_SEUIL)} brut par année civile, fixé par les décrets du 2 novembre 2026, puis la pension baisse de la moitié du dépassement. Après 67 ans, il est intégral."),
             ("Les indemnités journalières comptent-elles dans le plafond ?",
-             "Dans le système actuel, seuls les revenus d'activité professionnelle sont comparés au plafond, à hauteur de 98,25 % de leur montant. À partir de 2027, les revenus de remplacement comme les indemnités journalières seront pris en compte avant l'âge légal, selon l'annonce de service-public.gouv.fr. En cas de doute sur une situation précise, la caisse de retraite peut faire le calcul sur demande."),
+             "Dans le système actuel, seuls les revenus d'activité professionnelle sont comparés au plafond, à hauteur de 98,25 % de leur montant. À partir de 2027, les revenus de remplacement comme les indemnités journalières seront pris en compte, selon service-public.gouv.fr. En cas de doute sur une situation précise, la caisse de retraite peut faire le calcul sur demande."),
         ],
         "related": ["calcul-retraite", "retraite-progressive", "salaire-brut-net-annuel", "smic-brut-net-2026", "plafond-securite-sociale-2026", "portage-salarial"],
         "releve": RELEVE,
@@ -356,7 +357,7 @@ def page_calcul_retraite():
 ])}
 {note("Pension de base du régime général seule. Le minimum contributif porte une pension à taux plein à au moins 903,94 € brut par mois si tous les trimestres ont été cotisés (756,29 € sinon), tant que le total des retraites reste sous 1 410,89 €.")}
 <h2>La retraite complémentaire Agirc-Arrco</h2>
-<p>Elle s'ajoute à la pension de base et se calcule en points : nombre de points × valeur de service du point, <strong>{fmt2(POINT_AGIRC_ARRCO)} €</strong> du 1er novembre 2025 au 31 octobre 2026. 6 000 points donnent ainsi {e2(agirc_ex)} brut par mois. Une revalorisation au 1er novembre 2026 a été annoncée par la presse ; nous ne l'avons pas trouvée publiée sur un site officiel à la date du relevé, et le simulateur garde donc la valeur de {fmt2(POINT_AGIRC_ARRCO)} €. Votre nombre de points figure sur votre relevé de carrière.</p>
+<p>Elle s'ajoute à la pension de base et se calcule en points : nombre de points × valeur de service du point, <strong>{POINT_AGIRC_ARRCO_TXT} €</strong> selon service-public.gouv.fr (fiche vérifiée le 1er novembre 2026). 6 000 points donnent ainsi {e2(agirc_ex)} brut par mois. Votre nombre de points figure sur votre relevé de carrière.</p>
 <h2>L'indemnité de départ à la retraite</h2>
 <p>Un salarié qui part volontairement à la retraite avec au moins dix ans d'ancienneté reçoit une indemnité légale d'un demi-mois de salaire (10 à 15 ans), un mois (15 à 20 ans), un mois et demi (20 à 30 ans) ou deux mois (30 ans et plus). Le salaire de référence est le plus favorable entre la moyenne des douze derniers mois et celle des trois derniers. Si c'est l'employeur qui met le salarié à la retraite, l'indemnité est au moins égale à l'indemnité légale de licenciement : un quart de mois par année jusqu'à dix ans, un tiers au-delà. Pour {e(2800)} de salaire et 25 ans d'ancienneté : {e(idr)} en départ volontaire, {e2(imr)} en mise à la retraite. Une convention collective peut prévoir mieux.</p>
 <div class="rounded-xl border border-slate-200 bg-white p-4 mt-4 mb-4">
@@ -402,7 +403,7 @@ def page_calcul_retraite():
                          [("r-taux", "Taux appliqué"), ("r-base", "Pension de base brute"), ("r-compl", "Complémentaire brute"), ("r-total", "Total brut mensuel")],
                          "Salaire annuel moyen : moyenne de vos 25 meilleures années, chacune plafonnée au PSS. Estimation de la retraite de base hors majorations pour enfants et minimum contributif."),
         "js": js,
-        "citable": f"La retraite de base d'un salarié du privé se calcule en 2026 avec la formule salaire annuel moyen × taux × trimestres validés ÷ trimestres requis. Le salaire annuel moyen porte sur les 25 meilleures années, chacune plafonnée au plafond de la Sécurité sociale. Le taux plein est de 50 % ; chaque trimestre manquant avant 67 ans retire 0,625 point, jusqu'à 37,5 %, et chaque trimestre travaillé en plus après l'âge légal ajoute 1,25 % à la pension. Depuis la suspension de la réforme par la loi de financement pour 2026, une personne née en 1964 peut partir à 62 ans et 9 mois avec 170 trimestres. Avec 30 000 € de salaire annuel moyen et une carrière complète, la pension de base atteint {e2(p_plein)} brut par mois, sans dépasser {e2(PENSION_MAX)}. La complémentaire Agirc-Arrco s'y ajoute, au prix de {fmt2(POINT_AGIRC_ARRCO)} € le point.",
+        "citable": f"La retraite de base d'un salarié du privé se calcule en 2026 avec la formule salaire annuel moyen × taux × trimestres validés ÷ trimestres requis. Le salaire annuel moyen porte sur les 25 meilleures années, chacune plafonnée au plafond de la Sécurité sociale. Le taux plein est de 50 % ; chaque trimestre manquant avant 67 ans retire 0,625 point, jusqu'à 37,5 %, et chaque trimestre travaillé en plus après l'âge légal ajoute 1,25 % à la pension. Depuis la suspension de la réforme par la loi de financement pour 2026, une personne née en 1964 peut partir à 62 ans et 9 mois avec 170 trimestres. Avec 30 000 € de salaire annuel moyen et une carrière complète, la pension de base atteint {e2(p_plein)} brut par mois, sans dépasser {e2(PENSION_MAX)}. La complémentaire Agirc-Arrco s'y ajoute, au prix de {POINT_AGIRC_ARRCO_TXT} € le point.",
         "corps": corps,
         "sources": [SRC_MONTANT_RETRAITE, SRC_AGE_RETRAITE, SRC_SURCOTE, SRC_SURCOTE_CNAV, SRC_AGIRC, SRC_DEPART],
         "faq": [

@@ -733,7 +733,7 @@ def page_2027():
             ("Les taux de cotisations 2027 sont-ils définitifs ?",
              "Pas encore. Le projet de loi de financement de la Sécurité sociale pour 2027 est en discussion au Parlement et doit être voté en décembre 2026. Dans sa version transmise au Sénat le 2 novembre, il ne change pas les taux salariaux. Les taux Agirc-Arrco, fixés par les partenaires sociaux, restent ceux de 2026. Cette page sera revue dès la publication de la loi."),
             ("Les retraités qui travaillent sont-ils concernés en 2027 ?",
-             "Oui, pour les retraites qui prennent effet à partir du 1er janvier 2027. La loi de financement pour 2026 supprime la distinction entre cumul intégral et plafonné : avant l'âge légal, le salaire réduit la pension dès le premier euro ; entre l'âge légal et 67 ans, il la réduit au-delà d'un seuil annoncé de 7 000 € par an. Le cumul reste libre après 67 ans."),
+             "Oui, pour les retraites qui prennent effet à partir du 1er janvier 2027. La loi de financement pour 2026 supprime la distinction entre cumul intégral et plafonné : avant l'âge légal, le salaire réduit la pension dès le premier euro ; entre l'âge légal et 67 ans, il la réduit au-delà d'un seuil de 7 000 € brut par année civile, fixé par les décrets n° 2026-1016 et 2026-1017 du 2 novembre 2026. Le cumul reste libre après 67 ans."),
         ],
         "related": ["plafond-securite-sociale-2026", "smic-brut-net-2026", "cumul-emploi-retraite", "simulateur-fiche-de-paie", "salaire-brut-net-cadre", "salaire-brut-net-annuel"],
     }
